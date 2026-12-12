@@ -10,7 +10,7 @@
       "name": "Sri Ahobila Mutt",
       "type": "official",
       "website_url": "https://ahobilamutt.org/",
-      "feed_url": "",
+      "feed_url": "https://ahobilamutt.org/feed/",
       "enabled": true,
       "status": "page_monitor_verified",
       "notes": "Sri Vaishnava acharya mutt events.",
@@ -20,7 +20,7 @@
       "name": "Srirangam Srimad Andavan Ashramam",
       "type": "official",
       "website_url": "https://www.andavan.org/",
-      "feed_url": "",
+      "feed_url": "https://www.andavan.org/feed/",
       "enabled": true,
       "status": "page_monitor_verified",
       "notes": "Sri Vaishnava acharya ashramam updates.",
@@ -40,7 +40,7 @@
       "name": "Tirumala Tirupati Devasthanams (TTD) — Official News",
       "type": "official",
       "website_url": "https://news.tirumala.org/",
-      "feed_url": "",
+      "feed_url": "https://news.tirumala.org/feed/",
       "page_url": "https://news.tirumala.org/",
       "enabled": true,
       "status": "official_page_added_baseline_pending",
@@ -52,9 +52,9 @@
       "website_url": "https://www.tirumala.org/Notification.aspx",
       "feed_url": "",
       "page_url": "https://www.tirumala.org/Notification.aspx",
-      "enabled": true,
-      "status": "official_page_added_baseline_pending",
-      "notes": "Official TTD notifications page; may include pilgrim notices and administrative announcements. Existing links will be baselined on first run."
+      "enabled": false,
+      "status": "disabled_duplicate_source",
+      "notes": "Disabled to avoid duplicate monitoring; the primary official source entry is used instead."
     },
     {
       "name": "Arulmigu Sri Ranganathaswamy Temple, Srirangam — Tamil Nadu HR&CE",
@@ -82,9 +82,9 @@
       "website_url": "https://news.tirumala.org/",
       "feed_url": "",
       "page_url": "https://news.tirumala.org/",
-      "enabled": true,
-      "status": "needs_live_validation",
-      "notes": "Official Vishnu temple news."
+      "enabled": false,
+      "status": "disabled_duplicate_source",
+      "notes": "Disabled to avoid duplicate monitoring; the primary official source entry is used instead."
     },
     {
       "name": "Sri Venkateswara Temple, Tirupati (TTD)",
@@ -92,9 +92,9 @@
       "website_url": "https://www.tirumala.org/",
       "feed_url": "",
       "page_url": "https://www.tirumala.org/Notification.aspx",
-      "enabled": true,
-      "status": "needs_live_validation",
-      "notes": "Vishnu temple notices; filter only Sri Venkateswara/related temple content."
+      "enabled": false,
+      "status": "disabled_duplicate_source",
+      "notes": "Disabled to avoid duplicate monitoring; the primary official source entry is used instead."
     },
     {
       "name": "Sri Ranganathaswamy Temple, Srirangam",
@@ -102,9 +102,9 @@
       "website_url": "https://srirangamranganathar.hrce.tn.gov.in/",
       "feed_url": "",
       "page_url": "https://srirangamranganathar.hrce.tn.gov.in/",
-      "enabled": true,
-      "status": "needs_live_validation",
-      "notes": "Vishnu temple portal."
+      "enabled": false,
+      "status": "disabled_duplicate_source",
+      "notes": "Disabled to avoid duplicate monitoring; the primary official source entry is used instead."
     },
     {
       "name": "Simhachalam Devasthanam — Official YouTube Updates",
