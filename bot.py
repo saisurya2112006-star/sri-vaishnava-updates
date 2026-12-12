@@ -15,6 +15,8 @@ added later with a separate, respectful page-checking adapter.
 from __future__ import annotations
 
 import html
+import email.utils
+from datetime import datetime, timezone, timedelta
 from html.parser import HTMLParser
 import json
 import os
@@ -199,6 +201,27 @@ def parse_page(page_url: str) -> list[dict[str, str]]:
 
 
 
+def is_recent_item(item: dict[str, str], days: int = 30) -> bool:
+    """Accept only dated items from the last 30 days; reject undated/invalid dates."""
+    raw = (item.get("published") or "").strip()
+    if not raw:
+        return False
+    parsed = None
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        try:
+            parsed = email.utils.parsedate_to_datetime(raw)
+        except (TypeError, ValueError, OverflowError):
+            return False
+    if parsed is None:
+        return False
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
+    return now - timedelta(days=days) <= parsed.astimezone(timezone.utc) <= now + timedelta(days=1)
+
+
 def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
     """Conservative Vishnu/Sri Vaishnava relevance filter."""
     title = clean_text(item.get("title", "")).lower()
@@ -298,6 +321,11 @@ def main() -> int:
             for item in reversed(unseen_items[-5:]):
                 key = f"{source.get('name', feed_url)}::{item['id']}"
                 if key in seen:
+                    continue
+                if not is_recent_item(item, days=30):
+                    print(f"Skipped stale/undated item (older than 30 days or no valid date): {item['title']} | date={item.get('published', '')}")
+                    seen.add(key)
+                    newly_seen.append(key)
                     continue
                 if not is_in_scope(item, source):
                     print(f"Filtered out as not clearly Vishnu/Sri Vaishnava: {item['title']}")
