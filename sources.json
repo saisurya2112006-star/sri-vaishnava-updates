@@ -71,9 +71,9 @@
       "website_url": "https://hrce.tn.gov.in/",
       "feed_url": "",
       "page_url": "https://hrce.tn.gov.in/hrcehome/hrce_scrollevents.php",
-      "enabled": true,
-      "status": "official_page_added_baseline_pending",
-      "notes": "Official HR&CE events portal. Department-wide event page; not exclusively Vaishnava, so bot filtering/curation will be needed before treating every item as relevant."
+      "enabled": false,
+      "status": "disabled_scope_mismatch",
+      "notes": "Disabled: department-wide events may include non-Vaishnava temples. Only enable a verified page/feed specifically about Sri Vaishnava temples, events or notices."
     }
   ]
 }
