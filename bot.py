@@ -267,8 +267,18 @@ def main() -> int:
             continue
 
         try:
-            entries = parse_feed(fetch_url(feed_url)) if feed_url else parse_page(page_url)
             source_key = str(source.get("name", page_url or feed_url))
+            if feed_url:
+                try:
+                    entries = parse_feed(fetch_url(feed_url))
+                    print(f"RSS/Atom feed OK for {source_key}: {len(entries)} items.")
+                except Exception as feed_exc:
+                    print(f"Feed unavailable for {source_key}: {feed_exc}; trying webpage fallback.")
+                    if not page_url:
+                        raise
+                    entries = parse_page(page_url)
+            else:
+                entries = parse_page(page_url)
             baseline_key = f"__baseline__::{source_key}"
             print(f"Checked {source_key}: found {len(entries)} items.")
             if page_url and not feed_url and baseline_key not in seen:
@@ -282,8 +292,10 @@ def main() -> int:
                 newly_seen.append(baseline_key)
                 print(f"Baseline saved for {source_key}: {baseline_items} existing links; no old items posted.")
                 continue
+            # Limit a single source to five new posts per run to avoid flooding.
             # Oldest first so Discord posts appear in chronological order.
-            for item in reversed(entries):
+            unseen_items = [item for item in entries if f"{source_key}::{item['id']}" not in seen]
+            for item in reversed(unseen_items[-5:]):
                 key = f"{source.get('name', feed_url)}::{item['id']}"
                 if key in seen:
                     continue
