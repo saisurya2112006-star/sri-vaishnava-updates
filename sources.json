@@ -105,6 +105,26 @@
       "enabled": true,
       "status": "needs_live_validation",
       "notes": "Vishnu temple portal."
+    },
+    {
+      "name": "Simhachalam Devasthanam — Official YouTube Updates",
+      "type": "official",
+      "website_url": "https://simhachalamdevasthanam.net/",
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC1S9R_iJ4w00yYpivF7nt1Q",
+      "page_url": "",
+      "enabled": true,
+      "status": "official_channel_verified",
+      "notes": "Official Sri Varaha Lakshmi Narasimha Swamy Devasthanam channel; covers Narasimha temple announcements, sevas and utsavams."
+    },
+    {
+      "name": "Guruvayur Devaswom — Official Updates",
+      "type": "official",
+      "website_url": "https://guruvayurdevaswom.in/",
+      "feed_url": "",
+      "page_url": "https://guruvayurdevaswom.in/",
+      "enabled": true,
+      "status": "official_site_added_baseline_pending",
+      "notes": "Official Guruvayur Devaswom website for Sri Krishna/Guruvayurappan temple services and notifications. Website links will be baselined on first run."
     }
   ],
   "content_policy": {
