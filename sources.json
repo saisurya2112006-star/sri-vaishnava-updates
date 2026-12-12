@@ -1,0 +1,34 @@
+{
+  "server_name": "Śrīraṅgapādukāśrīḥ",
+  "language_support": ["English", "Telugu"],
+  "check_interval_minutes": 15,
+  "sources": [
+    {
+      "name": "Sri Ahobila Mutt",
+      "type": "official",
+      "website_url": "https://ahobilamutt.org/",
+      "feed_url": "",
+      "enabled": false,
+      "status": "pending_feed_verification",
+      "notes": "Official Sri Ahobila Mutt website. Enable after a working feed or page-monitor rule is verified."
+    },
+    {
+      "name": "Srirangam Srimad Andavan Ashramam",
+      "type": "official",
+      "website_url": "https://www.andavan.org/",
+      "feed_url": "",
+      "enabled": false,
+      "status": "pending_feed_verification",
+      "notes": "Official Ashramam website. Its newsletter and news pages are available; feed endpoint still needs verification."
+    },
+    {
+      "name": "Anudinam",
+      "type": "community",
+      "website_url": "https://anudinam.org/",
+      "feed_url": "",
+      "enabled": false,
+      "status": "pending_feed_verification",
+      "notes": "Sri Vaishnava news/community source. Feed endpoint still needs verification."
+    }
+  ]
+}
