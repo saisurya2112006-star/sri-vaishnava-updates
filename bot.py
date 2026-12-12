@@ -198,6 +198,47 @@ def parse_page(page_url: str) -> list[dict[str, str]]:
     return found
 
 
+
+def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
+    """Conservative Vishnu/Sri Vaishnava relevance filter."""
+    title = clean_text(item.get("title", "")).lower()
+    summary = clean_text(item.get("summary", "")).lower()
+    source_name = str(source.get("name", "")).lower()
+    text = f"{title} {summary}"
+
+    # Explicit non-Vishnu subjects are excluded even if a broad source mentions them.
+    excluded = (
+        "shiva", "sivan", "nataraja", "murugan", "subramanya",
+        "ganesha", "vinayagar", "durga", "kali", "amman",
+        "shaiva", "shakta",
+    )
+    if any(word in text for word in excluded):
+        return False
+
+    # Dedicated Vishnu/Sri Vaishnava sources may publish titles without repeating
+    # the deity's name in every headline.
+    dedicated_source_terms = (
+        "tirumala tirupati devasthanams", "ttd", "sri ranganathaswamy",
+        "srirangam srimad andavan", "sri ahobila mutt", "anudinam",
+    )
+    if any(term in source_name for term in dedicated_source_terms):
+        return True
+
+    # Generic/community or department-wide sources require a positive signal.
+    positive = (
+        "vishnu", "narayana", "perumal", "venkateswara", "venkateshwara",
+        "ranganatha", "ranganathar", "govinda", "krishna", "rama",
+        "narasimha", "varadaraja", "devaraja", "divya desam",
+        "divya desams", "azhwar", "alwar", "acharya", "vaishnava",
+        "vaishnav", "sampradaya", "sri vaishnava", "ahobilam",
+        "melkote", "thirunarayanapuram", "namperumal",
+        "ஸ்ரீ", "பெருமாள்", "திருமால்", "நாராயண", "விஷ்ணு",
+        "ரங்கநாத", "வேங்கட", "கிருஷ்ண", "ராம",
+        "శ్రీ", "విష్ణు", "నారాయణ", "వేంకటేశ్వర", "రంగనాథ",
+        "కృష్ణ", "రామ", "పెరుమాళ్",
+    )
+    return any(term in text for term in positive)
+
 def main() -> int:
     token = os.getenv("DISCORD_BOT_TOKEN")
     channel_id = os.getenv("DISCORD_CHANNEL_ID")
@@ -238,6 +279,11 @@ def main() -> int:
             for item in reversed(entries):
                 key = f"{source.get('name', feed_url)}::{item['id']}"
                 if key in seen:
+                    continue
+                if not is_in_scope(item, source):
+                    print(f"Filtered out as not clearly Vishnu/Sri Vaishnava: {item['title']}")
+                    seen.add(key)
+                    newly_seen.append(key)
                     continue
                 discord_send(token, channel_id, source, item)
                 seen.add(key)
