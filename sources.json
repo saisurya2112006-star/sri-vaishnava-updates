@@ -1,6 +1,9 @@
 {
   "server_name": "Śrīraṅgapādukāśrīḥ",
-  "language_support": ["English", "Telugu"],
+  "language_support": [
+    "English",
+    "Telugu"
+  ],
   "check_interval_minutes": 15,
   "sources": [
     {
@@ -8,18 +11,20 @@
       "type": "official",
       "website_url": "https://ahobilamutt.org/",
       "feed_url": "",
-      "enabled": false,
-      "status": "pending_feed_verification",
-      "notes": "Official Sri Ahobila Mutt website. Enable after a working feed or page-monitor rule is verified."
+      "enabled": true,
+      "status": "page_monitor_verified",
+      "notes": "Official events listing page verified; website page monitoring enabled. Existing links are baselined on first run.",
+      "page_url": "https://ahobilamutt.org/event/"
     },
     {
       "name": "Srirangam Srimad Andavan Ashramam",
       "type": "official",
       "website_url": "https://www.andavan.org/",
       "feed_url": "",
-      "enabled": false,
-      "status": "pending_feed_verification",
-      "notes": "Official Ashramam website. Its newsletter and news pages are available; feed endpoint still needs verification."
+      "enabled": true,
+      "status": "page_monitor_verified",
+      "notes": "Official Ashramam News archive verified; website page monitoring enabled. Existing links are baselined on first run.",
+      "page_url": "https://www.andavan.org/news/ashramam-news/"
     },
     {
       "name": "Anudinam",
@@ -28,7 +33,7 @@
       "feed_url": "",
       "enabled": false,
       "status": "pending_feed_verification",
-      "notes": "Sri Vaishnava news/community source. Feed endpoint still needs verification."
+      "notes": "Community source retained for later verification; not enabled until a reliable updates page or feed is verified."
     }
   ]
 }
