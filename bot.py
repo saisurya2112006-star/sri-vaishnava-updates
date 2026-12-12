@@ -15,6 +15,7 @@ added later with a separate, respectful page-checking adapter.
 from __future__ import annotations
 
 import html
+from html.parser import HTMLParser
 import json
 import os
 import re
@@ -144,6 +145,59 @@ def discord_send(token: str, channel_id: str, source: dict[str, Any],
         raise RuntimeError(f"Discord API error {exc.code}: {detail}") from exc
 
 
+
+class PageLinkParser(HTMLParser):
+    """Extract visible anchor titles and URLs from an HTML page."""
+    def __init__(self, base_url: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.links: list[dict[str, str]] = []
+        self.href = ""
+        self.parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag.lower() == "a":
+            self.href = dict(attrs).get("href") or ""
+            self.parts = []
+
+    def handle_data(self, data: str) -> None:
+        if self.href:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "a" and self.href:
+            title = clean_text(" ".join(self.parts))
+            url = urllib.parse.urljoin(self.base_url, self.href)
+            if title and url.startswith(("http://", "https://")):
+                self.links.append({
+                    "id": url, "title": title[:256], "link": url,
+                    "summary": "A new item has appeared on the source updates page.",
+                    "published": "",
+                })
+            self.href = ""
+            self.parts = []
+
+
+def parse_page(page_url: str) -> list[dict[str, str]]:
+    parser = PageLinkParser(page_url)
+    parser.feed(fetch_url(page_url).decode("utf-8", errors="replace"))
+    host = urllib.parse.urlparse(page_url).netloc.lower()
+    page_path = urllib.parse.urlparse(page_url).path.rstrip("/")
+    found: list[dict[str, str]] = []
+    seen_urls: set[str] = set()
+    for item in parser.links:
+        parsed = urllib.parse.urlparse(item["link"])
+        if parsed.netloc.lower() != host or item["link"] in seen_urls:
+            continue
+        if parsed.path.rstrip("/") == page_path:
+            continue
+        if any(part in parsed.path.lower() for part in ("/wp-content/", "/tag/", "/category/")):
+            continue
+        seen_urls.add(item["link"])
+        found.append(item)
+    return found
+
+
 def main() -> int:
     token = os.getenv("DISCORD_BOT_TOKEN")
     channel_id = os.getenv("DISCORD_CHANNEL_ID")
@@ -165,12 +219,21 @@ def main() -> int:
         if not source.get("enabled", True):
             continue
         feed_url = source.get("feed_url")
-        if not feed_url:
-            print(f"Skipping {source.get('name', 'unnamed source')}: no feed_url configured.")
+        page_url = source.get("page_url")
+        if not feed_url and not page_url:
+            print(f"Skipping {source.get('name', 'unnamed source')}: no feed_url or page_url configured.")
             continue
 
         try:
-            entries = parse_feed(fetch_url(feed_url))
+            entries = parse_feed(fetch_url(feed_url)) if feed_url else parse_page(page_url)
+            source_key = str(source.get("name", page_url or feed_url))
+            baseline_key = f"__baseline__::{source_key}"
+            if page_url and not feed_url and baseline_key not in seen:
+                for item in entries:
+                    seen.add(f"{source_key}::{item['id']}")
+                seen.add(baseline_key)
+                print(f"Baseline saved for {source_key}: {len(entries)} existing links; no old items posted.")
+                continue
             # Oldest first so Discord posts appear in chronological order.
             for item in reversed(entries):
                 key = f"{source.get('name', feed_url)}::{item['id']}"
