@@ -1,0 +1,199 @@
+"""
+Sri Vaishnava Updates
+A scheduled RSS-to-Discord publisher for the private
+Sri Rangapaduka Srih Discord community.
+
+Configuration is read from sources.json.
+Required environment variables:
+  DISCORD_BOT_TOKEN
+  DISCORD_CHANNEL_ID
+
+This first version monitors RSS/Atom feeds. Website-only sources can be
+added later with a separate, respectful page-checking adapter.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent
+SOURCES_FILE = ROOT / "sources.json"
+STATE_FILE = ROOT / "seen.json"
+DISCORD_API = "https://discord.com/api/v10"
+
+
+def read_json(path: Path, default: Any) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return default
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"{path.name} contains invalid JSON: {exc}") from exc
+
+
+def clean_text(value: str) -> str:
+    value = re.sub(r"<[^>]+>", " ", value or "")
+    value = html.unescape(value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def fetch_url(url: str) -> bytes:
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "SriVaishnavaUpdates/1.0 (+RSS feed reader)",
+            "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=25) as response:
+        return response.read()
+
+
+def child_text(element: ET.Element, names: tuple[str, ...]) -> str:
+    for child in element:
+        tag = child.tag.rsplit("}", 1)[-1].lower()
+        if tag in names:
+            if tag == "link":
+                href = child.attrib.get("href")
+                if href:
+                    return href.strip()
+            return "".join(child.itertext()).strip()
+    return ""
+
+
+def parse_feed(xml_bytes: bytes) -> list[dict[str, str]]:
+    root = ET.fromstring(xml_bytes)
+    items: list[dict[str, str]] = []
+
+    # RSS: <item>; Atom: <entry>
+    for element in root.iter():
+        tag = element.tag.rsplit("}", 1)[-1].lower()
+        if tag not in ("item", "entry"):
+            continue
+
+        title = child_text(element, ("title",))
+        link = child_text(element, ("link",))
+        if not link:
+            link = child_text(element, ("guid", "id"))
+        uid = child_text(element, ("guid", "id")) or link
+        summary = child_text(element, ("description", "summary", "content", "encoded"))
+        published = child_text(element, ("pubdate", "published", "updated", "date"))
+
+        if title and link:
+            items.append({
+                "id": uid or link,
+                "title": clean_text(title),
+                "link": link,
+                "summary": clean_text(summary),
+                "published": clean_text(published),
+            })
+
+    return items
+
+
+def discord_send(token: str, channel_id: str, source: dict[str, Any],
+                 item: dict[str, str]) -> None:
+    source_name = str(source.get("name", "Sri Vaishnava source"))
+    source_type = str(source.get("type", "community")).lower()
+    label = "Official source" if source_type == "official" else "Community source"
+
+    description = item["summary"][:900] if item["summary"] else "Open the original source for details."
+    published = item["published"][:100] if item["published"] else "Date not provided by source"
+
+    payload = {
+        "embeds": [{
+            "title": item["title"][:256],
+            "url": item["link"],
+            "description": description,
+            "fields": [
+                {"name": "Source", "value": source_name[:256], "inline": True},
+                {"name": "Source type", "value": label, "inline": True},
+                {"name": "Published", "value": published, "inline": False},
+            ],
+            "footer": {"text": "Sri Vaishnava Updates • Śrīraṅgapādukāśrīḥ"},
+        }]
+    }
+
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        f"{DISCORD_API}/channels/{channel_id}/messages",
+        data=body,
+        headers={
+            "Authorization": f"Bot {token}",
+            "Content-Type": "application/json",
+            "User-Agent": "SriVaishnavaUpdates/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=25) as response:
+            if response.status not in (200, 201):
+                raise RuntimeError(f"Discord returned HTTP {response.status}")
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:500]
+        raise RuntimeError(f"Discord API error {exc.code}: {detail}") from exc
+
+
+def main() -> int:
+    token = os.getenv("DISCORD_BOT_TOKEN")
+    channel_id = os.getenv("DISCORD_CHANNEL_ID")
+    if not token or not channel_id:
+        print("Missing DISCORD_BOT_TOKEN or DISCORD_CHANNEL_ID secret.", file=sys.stderr)
+        return 2
+
+    config = read_json(SOURCES_FILE, {"sources": []})
+    sources = config.get("sources", [])
+    if not isinstance(sources, list):
+        raise RuntimeError("sources.json must contain a 'sources' list.")
+
+    state = read_json(STATE_FILE, {"seen": []})
+    seen = set(state.get("seen", []))
+    newly_seen: list[str] = []
+    posted = 0
+
+    for source in sources:
+        if not source.get("enabled", True):
+            continue
+        feed_url = source.get("feed_url")
+        if not feed_url:
+            print(f"Skipping {source.get('name', 'unnamed source')}: no feed_url configured.")
+            continue
+
+        try:
+            entries = parse_feed(fetch_url(feed_url))
+            # Oldest first so Discord posts appear in chronological order.
+            for item in reversed(entries):
+                key = f"{source.get('name', feed_url)}::{item['id']}"
+                if key in seen:
+                    continue
+                discord_send(token, channel_id, source, item)
+                seen.add(key)
+                newly_seen.append(key)
+                posted += 1
+                print(f"Posted: {item['title']} ({source.get('name', feed_url)})")
+        except Exception as exc:
+            print(f"Source failed ({source.get('name', feed_url)}): {exc}", file=sys.stderr)
+
+    # Keep a bounded history to prevent the state file growing forever.
+    history = list(state.get("seen", [])) + newly_seen
+    state["seen"] = list(dict.fromkeys(history))[-5000:]
+    STATE_FILE.write_text(
+        json.dumps(state, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(f"Finished. New posts sent: {posted}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
