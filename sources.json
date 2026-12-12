@@ -13,7 +13,7 @@
       "feed_url": "",
       "enabled": true,
       "status": "page_monitor_verified",
-      "notes": "Official events listing page verified; website page monitoring enabled. Existing links are baselined on first run.",
+      "notes": "Sri Vaishnava acharya mutt events.",
       "page_url": "https://ahobilamutt.org/event/"
     },
     {
@@ -23,7 +23,7 @@
       "feed_url": "",
       "enabled": true,
       "status": "page_monitor_verified",
-      "notes": "Official Ashramam News archive verified; website page monitoring enabled. Existing links are baselined on first run.",
+      "notes": "Sri Vaishnava acharya ashramam updates.",
       "page_url": "https://www.andavan.org/news/ashramam-news/"
     },
     {
@@ -31,9 +31,10 @@
       "type": "community",
       "website_url": "https://anudinam.org/",
       "feed_url": "",
-      "enabled": false,
+      "enabled": true,
       "status": "pending_feed_verification",
-      "notes": "Community source retained for later verification; not enabled until a reliable updates page or feed is verified."
+      "notes": "Sri Vaishnava community news; verify individual post relevance.",
+      "page_url": "https://anudinam.org/"
     },
     {
       "name": "Tirumala Tirupati Devasthanams (TTD) — Official News",
@@ -74,6 +75,51 @@
       "enabled": false,
       "status": "disabled_scope_mismatch",
       "notes": "Disabled: department-wide events may include non-Vaishnava temples. Only enable a verified page/feed specifically about Sri Vaishnava temples, events or notices."
+    },
+    {
+      "name": "Sri Venkateswara Temple, Tirumala (TTD)",
+      "type": "official",
+      "website_url": "https://news.tirumala.org/",
+      "feed_url": "",
+      "page_url": "https://news.tirumala.org/",
+      "enabled": true,
+      "status": "needs_live_validation",
+      "notes": "Official Vishnu temple news."
+    },
+    {
+      "name": "Sri Venkateswara Temple, Tirupati (TTD)",
+      "type": "official",
+      "website_url": "https://www.tirumala.org/",
+      "feed_url": "",
+      "page_url": "https://www.tirumala.org/Notification.aspx",
+      "enabled": true,
+      "status": "needs_live_validation",
+      "notes": "Vishnu temple notices; filter only Sri Venkateswara/related temple content."
+    },
+    {
+      "name": "Sri Ranganathaswamy Temple, Srirangam",
+      "type": "official",
+      "website_url": "https://srirangamranganathar.hrce.tn.gov.in/",
+      "feed_url": "",
+      "page_url": "https://srirangamranganathar.hrce.tn.gov.in/",
+      "enabled": true,
+      "status": "needs_live_validation",
+      "notes": "Vishnu temple portal."
     }
-  ]
+  ],
+  "content_policy": {
+    "scope": "Vishnu-only and Sri Vaishnava-related updates",
+    "include": [
+      "Vishnu, Narayana, Krishna, Rama, Venkateswara, Ranganatha and other Vishnu forms",
+      "Sri Vaishnava Divya Desams and Vishnu temples",
+      "Sri Vaishnava acharyas, mutts, sampradaya events, utsavams, kainkaryam and temple notices"
+    ],
+    "exclude": [
+      "Shiva or Shaiva temples/events",
+      "Devi/Shakta temples/events unless directly part of a specifically Sri Vaishnava observance (otherwise exclude)",
+      "Murugan, Ganesha and other non-Vishnu temple updates",
+      "General HR&CE department events not specifically Vishnu/Sri Vaishnava"
+    ],
+    "rule": "Classify each discovered item before posting; uncertain items must be held back, not posted."
+  }
 }
