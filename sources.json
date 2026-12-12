@@ -34,6 +34,46 @@
       "enabled": false,
       "status": "pending_feed_verification",
       "notes": "Community source retained for later verification; not enabled until a reliable updates page or feed is verified."
+    },
+    {
+      "name": "Tirumala Tirupati Devasthanams (TTD) — Official News",
+      "type": "official",
+      "website_url": "https://news.tirumala.org/",
+      "feed_url": "",
+      "page_url": "https://news.tirumala.org/",
+      "enabled": true,
+      "status": "official_page_added_baseline_pending",
+      "notes": "Official TTD news and press-release portal. Includes temple news, Tirumala/Tirupati updates and Telugu/English headlines. Existing links will be baselined on first run."
+    },
+    {
+      "name": "TTD — Official Notifications",
+      "type": "official",
+      "website_url": "https://www.tirumala.org/Notification.aspx",
+      "feed_url": "",
+      "page_url": "https://www.tirumala.org/Notification.aspx",
+      "enabled": true,
+      "status": "official_page_added_baseline_pending",
+      "notes": "Official TTD notifications page; may include pilgrim notices and administrative announcements. Existing links will be baselined on first run."
+    },
+    {
+      "name": "Arulmigu Sri Ranganathaswamy Temple, Srirangam — Tamil Nadu HR&CE",
+      "type": "official",
+      "website_url": "https://srirangamranganathar.hrce.tn.gov.in/",
+      "feed_url": "",
+      "page_url": "https://srirangamranganathar.hrce.tn.gov.in/",
+      "enabled": true,
+      "status": "official_page_added_baseline_pending",
+      "notes": "Official Tamil Nadu HR&CE temple portal for Srirangam Ranganathaswamy Temple, festival notices, temple services and announcements. The temple complex includes multiple sannidhis; this is the central official portal found."
+    },
+    {
+      "name": "Tamil Nadu HR&CE — Department Events",
+      "type": "official",
+      "website_url": "https://hrce.tn.gov.in/",
+      "feed_url": "",
+      "page_url": "https://hrce.tn.gov.in/hrcehome/hrce_scrollevents.php",
+      "enabled": true,
+      "status": "official_page_added_baseline_pending",
+      "notes": "Official HR&CE events portal. Department-wide event page; not exclusively Vaishnava, so bot filtering/curation will be needed before treating every item as relevant."
     }
   ]
 }
