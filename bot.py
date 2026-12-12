@@ -270,11 +270,17 @@ def main() -> int:
             entries = parse_feed(fetch_url(feed_url)) if feed_url else parse_page(page_url)
             source_key = str(source.get("name", page_url or feed_url))
             baseline_key = f"__baseline__::{source_key}"
+            print(f"Checked {source_key}: found {len(entries)} items.")
             if page_url and not feed_url and baseline_key not in seen:
+                baseline_items = 0
                 for item in entries:
-                    seen.add(f"{source_key}::{item['id']}")
+                    key = f"{source_key}::{item['id']}"
+                    seen.add(key)
+                    newly_seen.append(key)
+                    baseline_items += 1
                 seen.add(baseline_key)
-                print(f"Baseline saved for {source_key}: {len(entries)} existing links; no old items posted.")
+                newly_seen.append(baseline_key)
+                print(f"Baseline saved for {source_key}: {baseline_items} existing links; no old items posted.")
                 continue
             # Oldest first so Discord posts appear in chronological order.
             for item in reversed(entries):
