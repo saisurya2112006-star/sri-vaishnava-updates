@@ -257,31 +257,6 @@ def main() -> int:
     newly_seen: list[str] = []
     posted = 0
 
-    # One-time researched updates requested by the server owner.
-    manual_file = ROOT / "manual_updates.json"
-    manual_data = read_json(manual_file, {"items": []})
-    for item in manual_data.get("items", []):
-        key = f"manual::{item.get('id', item.get('link', ''))}"
-        if key in seen:
-            continue
-        try:
-            manual_source = {
-                "name": item.get("source", "Temple update"),
-                "type": item.get("source_type", "official"),
-            }
-            discord_send(token, channel_id, manual_source, {
-                "title": item["title"],
-                "link": item["link"],
-                "summary": item.get("summary", ""),
-                "published": item.get("published", ""),
-            })
-            seen.add(key)
-            newly_seen.append(key)
-            posted += 1
-            print(f"Posted manual update: {item['title']}")
-        except Exception as exc:
-            print(f"Manual update failed ({item.get('title', 'untitled')}): {exc}", file=sys.stderr)
-
     for source in sources:
         if not source.get("enabled", True):
             continue
