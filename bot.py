@@ -220,6 +220,7 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
     dedicated_source_terms = (
         "tirumala tirupati devasthanams", "ttd", "sri ranganathaswamy",
         "srirangam srimad andavan", "sri ahobila mutt", "anudinam",
+        "simhachalam devasthanam", "guruvayur devaswom",
     )
     if any(term in source_name for term in dedicated_source_terms):
         return True
