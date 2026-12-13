@@ -394,6 +394,39 @@ def main() -> int:
         except Exception as exc:
             print(f"Source failed ({source.get('name', feed_url)}): {exc}", file=sys.stderr)
 
+    # Process explicitly requested one-time reposts. The seen key makes this idempotent.
+    manual_file = ROOT / "manual_updates.json"
+    manual_updates = read_json(manual_file, [])
+    if isinstance(manual_updates, list):
+        for manual in manual_updates:
+            manual_id = str(manual.get("id", "")).strip()
+            if not manual_id:
+                continue
+            manual_key = f"manual::{manual_id}"
+            if manual_key in seen:
+                continue
+            try:
+                manual_source = {
+                    "name": str(manual.get("source", "Sri Vaishnava source")),
+                    "type": str(manual.get("type", "official")),
+                }
+                manual_item = {
+                    "id": manual_id,
+                    "title": str(manual.get("title", "Temple update")),
+                    "link": str(manual.get("link", "")),
+                    "summary": str(manual.get("summary", "")),
+                    "published": str(manual.get("published", "")),
+                    "image": str(manual.get("image", "")),
+                }
+                if manual_item["link"]:
+                    discord_send(token, channel_id, manual_source, manual_item)
+                    seen.add(manual_key)
+                    newly_seen.append(manual_key)
+                    posted += 1
+                    print(f"Posted one-time requested update: {manual_item['title']}")
+            except Exception as exc:
+                print(f"One-time update failed ({manual_id}): {exc}", file=sys.stderr)
+
     # Keep a bounded history to prevent the state file growing forever.
     history = list(state.get("seen", [])) + newly_seen
     state["seen"] = list(dict.fromkeys(history))[-5000:]
