@@ -87,7 +87,7 @@ def extract_image_url(element: ET.Element, base_url: str) -> str:
                     break
         if tag in ("description", "summary", "encoded", "content"):
             markup = "".join(node.itertext())
-            match = re.search(r'<img\\b[^>]*?src=[\\\"\\\']([^\\\"\\\']+)', markup, re.I)
+            match = re.search(r"<img\\b[^>]*?src=[\\\"']([^\\\"']+)", markup, re.I)
             if match:
                 candidate = match.group(1)
                 break
