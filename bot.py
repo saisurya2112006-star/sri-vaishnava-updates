@@ -73,6 +73,29 @@ def child_text(element: ET.Element, names: tuple[str, ...]) -> str:
             return "".join(child.itertext()).strip()
     return ""
 
+def extract_image_url(element: ET.Element, base_url: str) -> str:
+    """Find a publisher-supplied image in common RSS/Atom media fields."""
+    candidate = ""
+    for node in element.iter():
+        tag = node.tag.rsplit("}", 1)[-1].lower()
+        if tag in ("thumbnail", "content", "enclosure"):
+            media_type = node.attrib.get("type", "").lower()
+            url = node.attrib.get("url", "")
+            if url and (tag != "enclosure" or media_type.startswith("image/")):
+                candidate = url
+                if tag == "thumbnail":
+                    break
+        if tag in ("description", "summary", "encoded", "content"):
+            markup = "".join(node.itertext())
+            match = re.search(r'<img\\b[^>]*?src=[\\\"\\\']([^\\\"\\\']+)', markup, re.I)
+            if match:
+                candidate = match.group(1)
+                break
+    if not candidate:
+        return ""
+    resolved = urllib.parse.urljoin(base_url, html.unescape(candidate.strip()))
+    return resolved if urllib.parse.urlparse(resolved).scheme in ("http", "https") else ""
+
 
 def parse_feed(xml_bytes: bytes) -> list[dict[str, str]]:
     root = ET.fromstring(xml_bytes)
@@ -99,6 +122,7 @@ def parse_feed(xml_bytes: bytes) -> list[dict[str, str]]:
                 "link": link,
                 "summary": clean_text(summary),
                 "published": clean_text(published),
+                "image": extract_image_url(element, link),
             })
 
     return items
@@ -124,6 +148,7 @@ def discord_send(token: str, channel_id: str, source: dict[str, Any],
                 {"name": "Published", "value": published, "inline": False},
             ],
             "footer": {"text": "Sri Vaishnava Updates • Śrīraṅgapādukāśrīḥ"},
+            **({"image": {"url": item["image"]}} if item.get("image") else {}),
         }]
     }
 
@@ -156,11 +181,16 @@ class PageLinkParser(HTMLParser):
         self.links: list[dict[str, str]] = []
         self.href = ""
         self.parts: list[str] = []
+        self.image = ""
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag.lower() == "a":
             self.href = dict(attrs).get("href") or ""
             self.parts = []
+        elif tag.lower() == "img" and self.href:
+            src = dict(attrs).get("src") or dict(attrs).get("data-src") or ""
+            if src:
+                self.image = urllib.parse.urljoin(self.base_url, src)
 
     def handle_data(self, data: str) -> None:
         if self.href:
@@ -171,13 +201,16 @@ class PageLinkParser(HTMLParser):
             title = clean_text(" ".join(self.parts))
             url = urllib.parse.urljoin(self.base_url, self.href)
             if title and url.startswith(("http://", "https://")):
+                image_url = self.image
                 self.links.append({
                     "id": url, "title": title[:256], "link": url,
                     "summary": "A new item has appeared on the source updates page.",
                     "published": "",
+                    "image": image_url,
                 })
             self.href = ""
             self.parts = []
+            self.image = ""
 
 
 def parse_page(page_url: str) -> list[dict[str, str]]:
