@@ -128,13 +128,34 @@ def parse_feed(xml_bytes: bytes) -> list[dict[str, str]]:
     return items
 
 
+def format_announcement_text(title: str, summary: str) -> str:
+    """Make compact RSS summaries readable in Discord embeds."""
+    text = clean_text(summary)
+    clean_title = clean_text(title)
+    if clean_title and text.lower().startswith(clean_title.lower()):
+        text = text[len(clean_title):].lstrip(" :-–—|")
+    # Separate commonly concatenated labels found in temple/darshan reports.
+    labels = (
+        "Tonsures", "Hundi kanukalu", "Hundi", "Laddu sale",
+        "Annaprasadam", "Ashwini Hospital", "Present Situation",
+        "Waiting Compartments", "Outside line", "Approx. Darshan time",
+        "Sarvadarshanam", "Total pilgrims who had darshan",
+    )
+    for label in labels:
+        text = re.sub(rf"(?i)(?<!^)(?<!\\n)\\s*({re.escape(label)}\\s*:?)", r"\\n\\n**\\1**", text)
+    # Add readable spacing after numeric report values when source omitted separators.
+    text = re.sub(r"(?i)(\\d)(Tonsures|Hundi kanukalu|Laddu sale|Annaprasadam|Ashwini Hospital)", r"\\1\\n\\n**\\2**", text)
+    text = re.sub(r"\\n{3,}", "\\n\\n", text).strip()
+    return text[:3500] if text else "Open the original source for details."
+
+
 def discord_send(token: str, channel_id: str, source: dict[str, Any],
                  item: dict[str, str]) -> None:
     source_name = str(source.get("name", "Sri Vaishnava source"))
     source_type = str(source.get("type", "community")).lower()
     label = "Official source" if source_type == "official" else "Community source"
 
-    description = item["summary"][:900] if item["summary"] else "Open the original source for details."
+    description = format_announcement_text(item["title"], item.get("summary", ""))
     published = item["published"][:100] if item["published"] else "Date not provided by source"
 
     payload = {
