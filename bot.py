@@ -87,7 +87,7 @@ def extract_image_url(element: ET.Element, base_url: str) -> str:
                     break
         if tag in ("description", "summary", "encoded", "content"):
             markup = "".join(node.itertext())
-            match = re.search(r"<img\\b[^>]*?src=[\\\"']([^\\\"']+)", markup, re.I)
+            match = re.search(r"<img\b[^>]*?src=[\"']([^\"']+)", markup, re.I)
             if match:
                 candidate = match.group(1)
                 break
@@ -96,6 +96,50 @@ def extract_image_url(element: ET.Element, base_url: str) -> str:
     resolved = urllib.parse.urljoin(base_url, html.unescape(candidate.strip()))
     return resolved if urllib.parse.urlparse(resolved).scheme in ("http", "https") else ""
 
+
+class ArticleImageParser(HTMLParser):
+    """Read the main image advertised by an article page."""
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.images: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {k.lower(): (v or "") for k, v in attrs}
+        if tag.lower() == "meta":
+            key = (values.get("property") or values.get("name") or "").lower()
+            if key in ("og:image", "og:image:url", "twitter:image", "twitter:image:src"):
+                candidate = values.get("content", "").strip()
+                if candidate:
+                    self.images.insert(0, candidate)
+        elif tag.lower() == "img":
+            candidate = (values.get("src") or values.get("data-src") or
+                         values.get("data-lazy-src") or "").strip()
+            if candidate:
+                self.images.append(candidate)
+
+
+def extract_article_image(article_url: str) -> str:
+    """Fetch an article page and return its Open Graph/featured image URL."""
+    request = urllib.request.Request(
+        article_url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (compatible; SriVaishnavaUpdates/1.0)",
+            "Accept": "text/html,application/xhtml+xml",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            page_url = response.geturl()
+            markup = response.read(2_000_000).decode("utf-8", errors="replace")
+        parser = ArticleImageParser()
+        parser.feed(markup)
+        for candidate in parser.images:
+            resolved = urllib.parse.urljoin(page_url, html.unescape(candidate))
+            if urllib.parse.urlparse(resolved).scheme in ("http", "https"):
+                return resolved
+    except Exception as exc:
+        print(f"Could not extract article image from {article_url}: {exc}")
+    return ""
 
 def parse_feed(xml_bytes: bytes) -> list[dict[str, str]]:
     root = ET.fromstring(xml_bytes)
@@ -386,6 +430,8 @@ def main() -> int:
                     seen.add(key)
                     newly_seen.append(key)
                     continue
+                if not item.get("image"):
+                    item["image"] = extract_article_image(item["link"])
                 discord_send(token, channel_id, source, item)
                 seen.add(key)
                 newly_seen.append(key)
@@ -419,6 +465,8 @@ def main() -> int:
                     "image": str(manual.get("image", "")),
                 }
                 if manual_item["link"]:
+                    if not manual_item.get("image"):
+                        manual_item["image"] = extract_article_image(manual_item["link"])
                     discord_send(token, channel_id, manual_source, manual_item)
                     seen.add(manual_key)
                     newly_seen.append(manual_key)
