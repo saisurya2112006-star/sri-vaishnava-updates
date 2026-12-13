@@ -142,10 +142,10 @@ def format_announcement_text(title: str, summary: str) -> str:
         "Sarvadarshanam", "Total pilgrims who had darshan",
     )
     for label in labels:
-        text = re.sub(rf"(?i)(?<!^)(?<!\\n)\\s*({re.escape(label)}\\s*:?)", r"\\n\\n**\\1**", text)
+        text = re.sub(rf"(?i)(?<!^)(?<!\n)\s*({re.escape(label)}\s*:?)", r"\n\n**\1**", text)
     # Add readable spacing after numeric report values when source omitted separators.
-    text = re.sub(r"(?i)(\\d)(Tonsures|Hundi kanukalu|Laddu sale|Annaprasadam|Ashwini Hospital)", r"\\1\\n\\n**\\2**", text)
-    text = re.sub(r"\\n{3,}", "\\n\\n", text).strip()
+    text = re.sub(r"(?i)(\d)(Tonsures|Hundi kanukalu|Laddu sale|Annaprasadam|Ashwini Hospital)", r"\1\n\n**\2**", text)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
     return text[:3500] if text else "Open the original source for details."
 
 
