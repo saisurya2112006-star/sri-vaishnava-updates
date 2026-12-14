@@ -125,6 +125,56 @@
       "enabled": true,
       "status": "official_site_added_baseline_pending",
       "notes": "Official Guruvayur Devaswom website for Sri Krishna/Guruvayurappan temple services and notifications. Website links will be baselined on first run."
+    },
+    {
+      "name": "Shree Jagannatha Temple Administration, Puri",
+      "type": "official",
+      "website_url": "https://shreejagannatha.in/",
+      "feed_url": "",
+      "page_url": "https://shreejagannatha.in/",
+      "enabled": true,
+      "status": "official_site_added_baseline_pending",
+      "notes": "Official Shree Jagannatha Temple Administration website. Page monitoring only; first run baselines existing links."
+    },
+    {
+      "name": "Udupi Sri Krishna Matha — Official Website",
+      "type": "official",
+      "website_url": "https://krishnamatha.org/",
+      "feed_url": "",
+      "page_url": "https://krishnamatha.org/",
+      "enabled": true,
+      "status": "official_site_added_baseline_pending",
+      "notes": "Official Sri Krishna Matha website; Krishna Matha announcements and Paryaya-related updates. Page monitoring only."
+    },
+    {
+      "name": "Shri Banke Bihari Ji Mandir, Vrindavan",
+      "type": "official",
+      "website_url": "https://www.bihariji.org/",
+      "feed_url": "",
+      "page_url": "https://www.bihariji.org/",
+      "enabled": true,
+      "status": "official_site_added_baseline_pending",
+      "notes": "Temple's own website for Thakur Banke Bihariji; page monitoring only."
+    },
+    {
+      "name": "Sree Padmanabhaswamy Temple, Thiruvananthapuram",
+      "type": "official",
+      "website_url": "https://www.spst.in/",
+      "feed_url": "",
+      "page_url": "https://www.spst.in/",
+      "enabled": true,
+      "status": "official_site_added_baseline_pending",
+      "notes": "Temple website for Sree Padmanabhaswamy and associated sannidhis; page monitoring only."
+    },
+    {
+      "name": "Shri Badrinath Dham — BKTC Official Updates",
+      "type": "official",
+      "website_url": "https://badrinath-kedarnath.gov.in/",
+      "feed_url": "",
+      "page_url": "https://badrinath-kedarnath.gov.in/",
+      "enabled": true,
+      "status": "official_site_added_scope_filter_required",
+      "notes": "Official Badarinath-Kedarnath Temple Committee portal. Shared site also covers Kedarnath; Vishnu-only filter must exclude Shaiva/Kedarnath items. Page monitoring only."
     }
   ],
   "content_policy": {
