@@ -219,22 +219,42 @@
     {
       "name": "Arulmigu Parthasarathy Swamy Temple, Thiruvallikeni (Triplicane)",
       "type": "official",
-      "website_url": "https://parthasarathy.hrce.tn.gov.in/",
+      "website_url": "https://hrce.tn.gov.in/hrcehome/dashboarddetails.php?tid=5",
       "feed_url": "",
-      "page_url": "https://parthasarathy.hrce.tn.gov.in/",
+      "page_url": "https://hrce.tn.gov.in/hrcehome/dashboarddetails.php?tid=5",
       "enabled": true,
-      "status": "official_temple_portal_added_baseline_pending",
-      "notes": "Tamil Nadu HR&CE individual temple portal. Parthasarathy Swamy Temple is a Divya Desam; page monitoring only."
+      "status": "official_hrce_portal_verified",
+      "notes": "Official Tamil Nadu HR&CE temple dashboard for Arulmigu Parthasarathy Swamy Temple, Triplicane (temple ID TM000005)."
     },
     {
       "name": "Sri Andal Temple, Srivilliputhur",
       "type": "official",
-      "website_url": "https://srivilliputhurandaltemple.tnhrce.in/",
+      "website_url": "http://www.srivilliputhurandaltemple.tnhrce.in/",
       "feed_url": "",
-      "page_url": "https://srivilliputhurandaltemple.tnhrce.in/",
+      "page_url": "http://www.srivilliputhurandaltemple.tnhrce.in/",
       "enabled": true,
-      "status": "official_temple_portal_added_baseline_pending",
-      "notes": "Individual temple website identified for Srivilliputhur Andal Temple, a Divya Desam; page monitoring only."
+      "status": "official_temple_site_reference_verified",
+      "notes": "Temple website address is listed by KOYIL temple directory; verify direct availability and content before treating monitoring as confirmed."
+    },
+    {
+      "name": "Sri Varadaraja Perumal Temple (Devarajaswamy), Kanchipuram",
+      "type": "official",
+      "website_url": "https://kanchivaradarajar.hrce.tn.gov.in/",
+      "feed_url": "",
+      "page_url": "https://kanchivaradarajar.hrce.tn.gov.in/",
+      "enabled": true,
+      "status": "official_hrce_portal_verified",
+      "notes": "Official Tamil Nadu HR&CE portal for Arulmigu Devarajaswamy Temple, Little Kancheepuram; Divya Desam."
+    },
+    {
+      "name": "Sri Aadhikesava Perumal Temple, Thiruvattar",
+      "type": "official",
+      "website_url": "https://hrce.tn.gov.in/",
+      "feed_url": "",
+      "page_url": "https://hrce.tn.gov.in/hrcehome/index_temple.php?action=contact_us&tid=38752",
+      "enabled": true,
+      "status": "official_hrce_temple_record_verified",
+      "notes": "Official Tamil Nadu HR&CE temple record for Arulmigu Aadhikesava Perumal Temple, Thiruvattar (temple ID TM038752). Page may be informational rather than a news feed."
     }
   ],
   "content_policy": {
