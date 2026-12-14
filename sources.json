@@ -265,6 +265,26 @@
       "enabled": true,
       "status": "temple_website_verified_monitoring_pending",
       "notes": "Temple website identifies Sarangapani as a Vishnu Divya Desam and provides festival/latest-news sections; page monitoring only."
+    },
+    {
+      "name": "Tiruchirappalli District Government — Srirangam Temple Press Releases",
+      "type": "official",
+      "website_url": "https://tiruchirappalli.nic.in/",
+      "feed_url": "",
+      "page_url": "https://tiruchirappalli.nic.in/category/press-release/",
+      "enabled": true,
+      "status": "official_district_press_release_page_verified",
+      "notes": "Government of Tamil Nadu district press-release page. It has published Srirangam Ranganathaswamy Temple and Vaikunta Ekadasi announcements; generic district items must pass Vishnu/Sri Vaishnava relevance filtering."
+    },
+    {
+      "name": "Srirangam Ranganathaswamy — Google News RSS (multiple publishers)",
+      "type": "community",
+      "website_url": "https://news.google.com/",
+      "feed_url": "https://news.google.com/rss/search?q=Srirangam+Ranganathaswamy+Temple&hl=en-IN&gl=IN&ceid=IN:en",
+      "page_url": "",
+      "enabled": true,
+      "status": "news_aggregator_feed_added",
+      "notes": "Search feed aggregating current Srirangam Ranganathaswamy coverage from multiple publishers. Headlines are filtered for temple relevance; original publisher link is retained."
     }
   ],
   "content_policy": {
