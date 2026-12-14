@@ -412,6 +412,15 @@ def main() -> int:
     checked_ok = 0
     checked_empty = 0
     failed = 0
+    totals = {
+        "items_found": 0,
+        "already_seen": 0,
+        "baseline_saved": 0,
+        "stale_or_undated": 0,
+        "scope_filtered": 0,
+        "eligible_new": 0,
+        "deferred_by_source_limit": 0,
+    }
 
     for source in sources:
         if not source.get("enabled", True):
@@ -443,6 +452,7 @@ def main() -> int:
                 entries = parse_page(page_url)
             baseline_key = f"__baseline__::{source_key}"
             print(f"Checked {source_key}: found {len(entries)} items.")
+            totals["items_found"] += len(entries)
             checked_ok += 1
             if not entries:
                 checked_empty += 1
@@ -455,11 +465,15 @@ def main() -> int:
                     baseline_items += 1
                 seen.add(baseline_key)
                 newly_seen.append(baseline_key)
+                totals["baseline_saved"] += baseline_items
                 print(f"Baseline saved for {source_key}: {baseline_items} existing links; no old items posted.")
                 continue
             # Limit a single source to five new posts per run to avoid flooding.
             # Oldest first so Discord posts appear in chronological order.
             unseen_items = [item for item in entries if f"{source_key}::{item['id']}" not in seen]
+            totals["already_seen"] += len(entries) - len(unseen_items)
+            totals["deferred_by_source_limit"] += max(0, len(unseen_items) - 5)
+            source_counts = {"posted": 0, "stale": 0, "filtered": 0}
             for item in reversed(unseen_items[-5:]):
                 key = f"{source.get('name', feed_url)}::{item['id']}"
                 if key in seen:
@@ -476,19 +490,34 @@ def main() -> int:
                     print(f"Skipped stale/undated item (older than 30 days or no valid date): {item['title']} | date={item.get('published', '')}")
                     seen.add(key)
                     newly_seen.append(key)
+                    totals["stale_or_undated"] += 1
+                    source_counts["stale"] += 1
                     continue
                 if not is_in_scope(item, source):
                     print(f"Filtered out as not clearly Vishnu/Sri Vaishnava: {item['title']}")
                     seen.add(key)
                     newly_seen.append(key)
+                    totals["scope_filtered"] += 1
+                    source_counts["filtered"] += 1
                     continue
+                totals["eligible_new"] += 1
                 if not item.get("image"):
                     item["image"] = extract_article_image(item["link"])
                 discord_send(token, channel_id, source, item)
                 seen.add(key)
                 newly_seen.append(key)
                 posted += 1
+                source_counts["posted"] += 1
                 print(f"Posted: {item['title']} ({source.get('name', feed_url)})")
+            if unseen_items:
+                print(
+                    f"Item breakdown — {source_key}: "
+                    f"{len(unseen_items)} unseen; "
+                    f"{source_counts['posted']} posted; "
+                    f"{source_counts['stale']} stale/undated; "
+                    f"{source_counts['filtered']} out of scope; "
+                    f"{max(0, len(unseen_items) - 5)} deferred by 5-item limit."
+                )
         except Exception as exc:
             failed += 1
             print(f"Source failed ({source.get('name', feed_url)}): {exc}", file=sys.stderr)
@@ -501,6 +530,17 @@ def main() -> int:
         encoding="utf-8",
     )
     print(f"Source health: {checked_ok} checked, {checked_empty} empty, {failed} failed.")
+    print(
+        "ITEM TOTALS: "
+        f"{totals['items_found']} found; "
+        f"{totals['already_seen']} already seen; "
+        f"{totals['baseline_saved']} baselined on first run; "
+        f"{totals['stale_or_undated']} stale/undated; "
+        f"{totals['scope_filtered']} out of Vishnu/Sri Vaishnava scope; "
+        f"{totals['eligible_new']} eligible new items; "
+        f"{totals['deferred_by_source_limit']} deferred by per-source limit; "
+        f"{posted} successfully posted."
+    )
     print(f"Finished. New posts sent: {posted}")
     return 0
 
