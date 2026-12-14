@@ -215,6 +215,26 @@
       "enabled": true,
       "status": "official_site_added_baseline_pending",
       "notes": "Official trust website for Shri Ram Janmabhoomi Mandir, Ayodhya. Page monitoring only."
+    },
+    {
+      "name": "Arulmigu Parthasarathy Swamy Temple, Thiruvallikeni (Triplicane)",
+      "type": "official",
+      "website_url": "https://parthasarathy.hrce.tn.gov.in/",
+      "feed_url": "",
+      "page_url": "https://parthasarathy.hrce.tn.gov.in/",
+      "enabled": true,
+      "status": "official_temple_portal_added_baseline_pending",
+      "notes": "Tamil Nadu HR&CE individual temple portal. Parthasarathy Swamy Temple is a Divya Desam; page monitoring only."
+    },
+    {
+      "name": "Sri Andal Temple, Srivilliputhur",
+      "type": "official",
+      "website_url": "https://srivilliputhurandaltemple.tnhrce.in/",
+      "feed_url": "",
+      "page_url": "https://srivilliputhurandaltemple.tnhrce.in/",
+      "enabled": true,
+      "status": "official_temple_portal_added_baseline_pending",
+      "notes": "Individual temple website identified for Srivilliputhur Andal Temple, a Divya Desam; page monitoring only."
     }
   ],
   "content_policy": {
