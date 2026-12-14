@@ -68,8 +68,24 @@ def fetch_url(url: str) -> bytes:
             "Connection": "close",
         },
     )
-    with urllib.request.urlopen(request, timeout=18) as response:
-        return response.read()
+    # Retry transient network failures and rate limits. A blocked (405/403)
+    # page is not retried endlessly; its separate news-search fallback can work.
+    last_error = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=12) as response:
+                return response.read()
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            if exc.code not in (408, 425, 429, 500, 502, 503, 504) or attempt == 2:
+                raise
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_error = exc
+            if attempt == 2:
+                raise
+        import time
+        time.sleep(1.5 * (attempt + 1))
+    raise last_error
 
 
 def child_text(element: ET.Element, names: tuple[str, ...]) -> str:
@@ -393,6 +409,9 @@ def main() -> int:
     seen = set(state.get("seen", []))
     newly_seen: list[str] = []
     posted = 0
+    checked_ok = 0
+    checked_empty = 0
+    failed = 0
 
     for source in sources:
         if not source.get("enabled", True):
@@ -424,7 +443,10 @@ def main() -> int:
                 entries = parse_page(page_url)
             baseline_key = f"__baseline__::{source_key}"
             print(f"Checked {source_key}: found {len(entries)} items.")
-            if page_url and not feed_url and baseline_key not in seen:
+            checked_ok += 1
+            if not entries:
+                checked_empty += 1
+            if (source.get("baseline_on_first_run") and baseline_key not in seen) or (page_url and not feed_url and baseline_key not in seen):
                 baseline_items = 0
                 for item in entries:
                     key = f"{source_key}::{item['id']}"
@@ -468,42 +490,8 @@ def main() -> int:
                 posted += 1
                 print(f"Posted: {item['title']} ({source.get('name', feed_url)})")
         except Exception as exc:
+            failed += 1
             print(f"Source failed ({source.get('name', feed_url)}): {exc}", file=sys.stderr)
-
-    # Process explicitly requested one-time reposts. The seen key makes this idempotent.
-    manual_file = ROOT / "manual_updates.json"
-    manual_updates = read_json(manual_file, [])
-    if isinstance(manual_updates, list):
-        for manual in manual_updates:
-            manual_id = str(manual.get("id", "")).strip()
-            if not manual_id:
-                continue
-            manual_key = f"manual::{manual_id}"
-            if manual_key in seen:
-                continue
-            try:
-                manual_source = {
-                    "name": str(manual.get("source", "Sri Vaishnava source")),
-                    "type": str(manual.get("type", "official")),
-                }
-                manual_item = {
-                    "id": manual_id,
-                    "title": str(manual.get("title", "Temple update")),
-                    "link": str(manual.get("link", "")),
-                    "summary": str(manual.get("summary", "")),
-                    "published": str(manual.get("published", "")),
-                    "image": str(manual.get("image", "")),
-                }
-                if manual_item["link"]:
-                    if not manual_item.get("image"):
-                        manual_item["image"] = extract_article_image(manual_item["link"])
-                    discord_send(token, channel_id, manual_source, manual_item)
-                    seen.add(manual_key)
-                    newly_seen.append(manual_key)
-                    posted += 1
-                    print(f"Posted one-time requested update: {manual_item['title']}")
-            except Exception as exc:
-                print(f"One-time update failed ({manual_id}): {exc}", file=sys.stderr)
 
     # Keep a bounded history to prevent the state file growing forever.
     history = list(state.get("seen", [])) + newly_seen
@@ -512,6 +500,7 @@ def main() -> int:
         json.dumps(state, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    print(f"Source health: {checked_ok} checked, {checked_empty} empty, {failed} failed.")
     print(f"Finished. New posts sent: {posted}")
     return 0
 
