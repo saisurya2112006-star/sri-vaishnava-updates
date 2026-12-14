@@ -73,7 +73,7 @@ jobs:
           ))[-5000:]
           remote["seen"] = merged
           remote_path.write_text(
-              json.dumps(remote, ensure_ascii=False, indent=2) + "\\n",
+              json.dumps(remote, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8",
           )
           PY
