@@ -219,12 +219,12 @@
     {
       "name": "Arulmigu Parthasarathy Swamy Temple, Thiruvallikeni (Triplicane)",
       "type": "official",
-      "website_url": "https://hrce.tn.gov.in/hrcehome/dashboarddetails.php?tid=5",
+      "website_url": "https://parthasarathy.hrce.tn.gov.in/",
       "feed_url": "",
-      "page_url": "https://hrce.tn.gov.in/hrcehome/dashboarddetails.php?tid=5",
+      "page_url": "https://parthasarathy.hrce.tn.gov.in/",
       "enabled": true,
-      "status": "official_hrce_portal_verified",
-      "notes": "Official Tamil Nadu HR&CE temple dashboard for Arulmigu Parthasarathy Swamy Temple, Triplicane (temple ID TM000005)."
+      "status": "official_hrce_temple_site_verified",
+      "notes": "Official Tamil Nadu HR&CE temple portal; temple page confirms this is a Divya Desam."
     },
     {
       "name": "Sri Andal Temple, Srivilliputhur",
@@ -232,9 +232,9 @@
       "website_url": "http://www.srivilliputhurandaltemple.tnhrce.in/",
       "feed_url": "",
       "page_url": "http://www.srivilliputhurandaltemple.tnhrce.in/",
-      "enabled": true,
-      "status": "official_temple_site_reference_verified",
-      "notes": "Temple website address is listed by KOYIL temple directory; verify direct availability and content before treating monitoring as confirmed."
+      "enabled": false,
+      "status": "disabled_pending_direct_site_verification",
+      "notes": "Direct site did not open during verification. Disabled until a working official HR&CE temple portal or trust page is confirmed."
     },
     {
       "name": "Sri Varadaraja Perumal Temple (Devarajaswamy), Kanchipuram",
