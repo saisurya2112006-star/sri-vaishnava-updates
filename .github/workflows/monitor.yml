@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -32,12 +34,64 @@ jobs:
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
         run: python bot.py
 
-      - name: Save duplicate-prevention history
+      - name: Save duplicate-prevention history safely
+        shell: bash
         run: |
-          if [[ -n "$(git status --porcelain seen.json)" ]]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ -z "$(git status --porcelain seen.json)" ]]; then
+            echo "No history changes to save."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Another workflow or repository edit may update main while this
+          # run is monitoring. Merge both seen lists before retrying the push.
+          for attempt in 1 2 3; do
+            cp seen.json /tmp/local_seen.json
+            git fetch origin main
+            git reset --hard origin/main
+
+            python - <<'PY'
+          import json
+          from pathlib import Path
+
+          local_path = Path("/tmp/local_seen.json")
+          remote_path = Path("seen.json")
+
+          def load(path):
+              try:
+                  data = json.loads(path.read_text(encoding="utf-8"))
+                  return data if isinstance(data, dict) else {"seen": data}
+              except (FileNotFoundError, json.JSONDecodeError):
+                  return {"seen": []}
+
+          remote = load(remote_path)
+          local = load(local_path)
+          merged = list(dict.fromkeys(
+              list(remote.get("seen", [])) + list(local.get("seen", []))
+          ))[-5000:]
+          remote["seen"] = merged
+          remote_path.write_text(
+              json.dumps(remote, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8",
+          )
+          PY
+
+            if git diff --quiet -- seen.json; then
+              echo "History already up to date."
+              exit 0
+            fi
+
             git add seen.json
             git commit -m "Update posted-item history"
-            git push
-          fi
+            if git push origin HEAD:main; then
+              echo "Posted-item history saved."
+              exit 0
+            fi
+
+            echo "Push attempt $attempt failed; retrying with latest main."
+          done
+
+          echo "Could not save posted-item history after 3 attempts." >&2
+          exit 1
