@@ -395,6 +395,26 @@
       "baseline_on_first_run": true,
       "status": "community_news_search_backup",
       "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+    },
+    {
+      "name": "Srirangam Srimad Andavan Ashramam — Google News backup",
+      "type": "community",
+      "website_url": "https://news.google.com/",
+      "feed_url": "https://news.google.com/rss/search?q=Srirangam+Srimad+Andavan+Ashramam+Sri+Vaishnava+updates&hl=en-IN&gl=IN&ceid=IN:en",
+      "enabled": true,
+      "baseline_on_first_run": true,
+      "status": "community_news_search_backup",
+      "notes": "Google News backup for when the temple/ashram official website is slow or unavailable. Not an official temple source; original publisher links are retained."
+    },
+    {
+      "name": "Srirangam Ranganathaswamy Temple — Google News backup",
+      "type": "community",
+      "website_url": "https://news.google.com/",
+      "feed_url": "https://news.google.com/rss/search?q=Srirangam+Ranganathaswamy+Temple&hl=en-IN&gl=IN&ceid=IN:en",
+      "enabled": true,
+      "baseline_on_first_run": true,
+      "status": "community_news_search_backup",
+      "notes": "Google News backup for when the temple/ashram official website is slow or unavailable. Not an official temple source; original publisher links are retained."
     }
   ],
   "content_policy": {
