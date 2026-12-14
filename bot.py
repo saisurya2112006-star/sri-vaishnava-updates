@@ -501,7 +501,24 @@ def main() -> int:
                     source_counts["filtered"] += 1
                     continue
                 totals["eligible_new"] += 1
-                if not item.get("image"):
+                # Google News RSS often supplies its own generic logo instead of
+                # the publisher's photograph. For aggregator-backed items, always
+                # inspect the original article page and prefer its Open Graph image.
+                is_google_news_backup = (
+                    "news.google.com" in str(feed_url or "").lower()
+                    or "google news backup" in source_key.lower()
+                    or "google news rss" in source_key.lower()
+                )
+                if is_google_news_backup:
+                    publisher_image = extract_article_image(item["link"])
+                    if publisher_image:
+                        item["image"] = publisher_image
+                        print(f"Publisher article image found for: {item['title']}")
+                    else:
+                        # Do not show Google's generic logo as if it were the article photo.
+                        item["image"] = ""
+                        print(f"No publisher article image found for: {item['title']}")
+                elif not item.get("image"):
                     item["image"] = extract_article_image(item["link"])
                 discord_send(token, channel_id, source, item)
                 seen.add(key)
