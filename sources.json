@@ -215,16 +215,6 @@
       "enabled": true,
       "status": "official_site_added_baseline_pending",
       "notes": "Official trust website for Shri Ram Janmabhoomi Mandir, Ayodhya. Page monitoring only."
-    },
-    {
-      "name": "ISKCON Sri Sri Krishna Balaram Mandir, Vrindavan",
-      "type": "official",
-      "website_url": "https://iskconvrindavan.com/",
-      "feed_url": "",
-      "page_url": "https://iskconvrindavan.com/",
-      "enabled": true,
-      "status": "official_site_added_baseline_pending",
-      "notes": "Official temple website for Krishna Balaram Mandir, Vrindavan; festivals and Vaishnava events. Page monitoring only."
     }
   ],
   "content_policy": {
