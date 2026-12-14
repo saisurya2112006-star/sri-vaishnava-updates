@@ -8,8 +8,8 @@ Required environment variables:
   DISCORD_BOT_TOKEN
   DISCORD_CHANNEL_ID
 
-This first version monitors RSS/Atom feeds. Website-only sources can be
-added later with a separate, respectful page-checking adapter.
+The monitor checks configured RSS/Atom feeds and website update pages.
+Website-only sources are baselined on first run to avoid reposting old links.
 """
 
 from __future__ import annotations
