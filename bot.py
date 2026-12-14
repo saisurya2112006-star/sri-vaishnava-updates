@@ -51,14 +51,24 @@ def clean_text(value: str) -> str:
 
 
 def fetch_url(url: str) -> bytes:
+    """Fetch RSS or HTML pages with broadly compatible headers."""
     request = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "SriVaishnavaUpdates/1.0 (+RSS feed reader)",
-            "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml",
+            "User-Agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "Accept": (
+                "application/rss+xml, application/atom+xml, application/xml, "
+                "text/xml, text/html, application/xhtml+xml, */*"
+            ),
+            "Accept-Language": "en-IN,en;q=0.9,ta;q=0.8,te;q=0.7",
+            "Connection": "close",
         },
     )
-    with urllib.request.urlopen(request, timeout=25) as response:
+    with urllib.request.urlopen(request, timeout=18) as response:
         return response.read()
 
 
