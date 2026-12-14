@@ -255,6 +255,16 @@
       "enabled": true,
       "status": "official_hrce_temple_record_verified",
       "notes": "Official Tamil Nadu HR&CE temple record for Arulmigu Aadhikesava Perumal Temple, Thiruvattar (temple ID TM038752). Page may be informational rather than a news feed."
+    },
+    {
+      "name": "Sri Sarangapani Temple, Kumbakonam",
+      "type": "official",
+      "website_url": "https://www.sarangapanitemple.org/",
+      "feed_url": "",
+      "page_url": "https://www.sarangapanitemple.org/",
+      "enabled": true,
+      "status": "temple_website_verified_monitoring_pending",
+      "notes": "Temple website identifies Sarangapani as a Vishnu Divya Desam and provides festival/latest-news sections; page monitoring only."
     }
   ],
   "content_policy": {
