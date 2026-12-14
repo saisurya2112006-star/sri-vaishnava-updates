@@ -393,6 +393,9 @@ def main() -> int:
                 try:
                     entries = parse_feed(fetch_url(feed_url))
                     print(f"RSS/Atom feed OK for {source_key}: {len(entries)} items.")
+                    if not entries and page_url:
+                        print(f"RSS feed is empty for {source_key}; checking its webpage.")
+                        entries = parse_page(page_url)
                 except Exception as feed_exc:
                     print(f"Feed unavailable for {source_key}: {feed_exc}; trying webpage fallback.")
                     if not page_url:
@@ -420,7 +423,15 @@ def main() -> int:
                 key = f"{source.get('name', feed_url)}::{item['id']}"
                 if key in seen:
                     continue
-                if not is_recent_item(item, days=30):
+                # Website-only pages often expose new links without a date.
+                # Their existing links are baselined on the first run; only newly
+                # discovered links are considered, and are labelled undated in Discord.
+                undated_new_page_item = (
+                    not item.get("published")
+                    and bool(page_url)
+                    and (not feed_url or not entries)
+                )
+                if not is_recent_item(item, days=30) and not undated_new_page_item:
                     print(f"Skipped stale/undated item (older than 30 days or no valid date): {item['title']} | date={item.get('published', '')}")
                     seen.add(key)
                     newly_seen.append(key)
