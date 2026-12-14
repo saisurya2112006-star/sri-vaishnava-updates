@@ -342,6 +342,12 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "tirumala tirupati devasthanams", "ttd", "sri ranganathaswamy",
         "srirangam srimad andavan", "sri ahobila mutt", "anudinam",
         "simhachalam devasthanam", "guruvayur devaswom",
+        "jagannatha temple", "jagannath temple", "udupi sri krishna",
+        "banke bihari", "padmanabhaswamy", "badrinath dham",
+        "shrinathji", "nathdwara", "dwaraka tirumala", "dwarkadhish",
+        "ram janmabhoomi", "parthasarathy", "srivilliputhur andal",
+        "sri andal temple", "varadaraja perumal", "devarajaswamy",
+        "aadhikesava", "sarangapani",
     )
     if any(term in source_name for term in dedicated_source_terms):
         return True
@@ -389,17 +395,20 @@ def main() -> int:
 
         try:
             source_key = str(source.get("name", page_url or feed_url))
+            page_fallback = False
             if feed_url:
                 try:
                     entries = parse_feed(fetch_url(feed_url))
                     print(f"RSS/Atom feed OK for {source_key}: {len(entries)} items.")
                     if not entries and page_url:
                         print(f"RSS feed is empty for {source_key}; checking its webpage.")
+                        page_fallback = True
                         entries = parse_page(page_url)
                 except Exception as feed_exc:
                     print(f"Feed unavailable for {source_key}: {feed_exc}; trying webpage fallback.")
                     if not page_url:
                         raise
+                    page_fallback = True
                     entries = parse_page(page_url)
             else:
                 entries = parse_page(page_url)
@@ -429,7 +438,7 @@ def main() -> int:
                 undated_new_page_item = (
                     not item.get("published")
                     and bool(page_url)
-                    and (not feed_url or not entries)
+                    and (not feed_url or page_fallback)
                 )
                 if not is_recent_item(item, days=30) and not undated_new_page_item:
                     print(f"Skipped stale/undated item (older than 30 days or no valid date): {item['title']} | date={item.get('published', '')}")
