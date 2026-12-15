@@ -282,9 +282,9 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Srirangam+Ranganathaswamy+Temple&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
-      "status": "news_aggregator_feed_added",
-      "notes": "Search feed aggregating current Srirangam Ranganathaswamy coverage from multiple publishers. Headlines are filtered for temple relevance; original publisher link is retained."
+      "enabled": false,
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Search feed aggregating current Srirangam Ranganathaswamy coverage from multiple publishers. Headlines are filtered for temple relevance; original publisher link is retained. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Puri Jagannatha Temple — Google News backup",
@@ -292,10 +292,10 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Puri+Jagannath+Temple+Odisha&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Ram Janmabhoomi — Google News backup",
@@ -303,10 +303,10 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Ram+Janmabhoomi+Ayodhya+temple&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Parthasarathy Temple Triplicane — Google News backup",
@@ -314,10 +314,10 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Parthasarathy+Temple+Triplicane+Chennai&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Varadaraja Perumal Temple Kanchipuram — Google News backup",
@@ -325,10 +325,10 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Varadaraja+Perumal+Temple+Kanchipuram&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Aadhikesava Perumal Temple Thiruvattar — Google News backup",
@@ -336,10 +336,10 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Aadhikesava+Perumal+Temple+Thiruvattar&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Guruvayur Krishna Temple — Google News backup",
@@ -347,10 +347,10 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Guruvayur+Sri+Krishna+Temple+Devaswom&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Udupi Sri Krishna Matha — Google News backup",
@@ -358,10 +358,10 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Udupi+Sri+Krishna+Matha&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Padmanabhaswamy Temple — Google News backup",
@@ -369,10 +369,10 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Sree+Padmanabhaswamy+Temple+Thiruvananthapuram&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Shrinathji Nathdwara Temple — Google News backup",
@@ -380,10 +380,10 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Shrinathji+Temple+Nathdwara&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Dwaraka Tirumala Venkateswara Temple — Google News backup",
@@ -391,30 +391,30 @@
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Dwaraka+Tirumala+Venkateswara+Temple&hl=en-IN&gl=IN&ceid=IN:en",
       "page_url": "",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Srirangam Srimad Andavan Ashramam — Google News backup",
       "type": "community",
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Srirangam+Srimad+Andavan+Ashramam+Sri+Vaishnava+updates&hl=en-IN&gl=IN&ceid=IN:en",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News backup for when the temple/ashram official website is slow or unavailable. Not an official temple source; original publisher links are retained."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News backup for when the temple/ashram official website is slow or unavailable. Not an official temple source; original publisher links are retained. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Srirangam Ranganathaswamy Temple — Google News backup",
       "type": "community",
       "website_url": "https://news.google.com/",
       "feed_url": "https://news.google.com/rss/search?q=Srirangam+Ranganathaswamy+Temple&hl=en-IN&gl=IN&ceid=IN:en",
-      "enabled": true,
+      "enabled": false,
       "baseline_on_first_run": true,
-      "status": "community_news_search_backup",
-      "notes": "Google News backup for when the temple/ashram official website is slow or unavailable. Not an official temple source; original publisher links are retained."
+      "status": "disabled_user_requested_no_google_news",
+      "notes": "Google News backup for when the temple/ashram official website is slow or unavailable. Not an official temple source; original publisher links are retained. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     }
   ],
   "content_policy": {
