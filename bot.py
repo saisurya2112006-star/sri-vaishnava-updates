@@ -368,6 +368,10 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "litigation", "protest", "controversy", "scam", "fraud",
         "murder", "arrest", "crime", "accident", "road project",
         "politician", "party leader", "campaign", "vote",
+        "offer prayers", "offers prayers", "offered prayers", "pay obeisance",
+        "temple visit", "visit to the temple", "visits the temple",
+        "visited the temple", "arrives at temple", "arrives at the temple",
+        "actor visits", "actress visits", "politician visits",
     )
     if any(term in text for term in excluded):
         return False
