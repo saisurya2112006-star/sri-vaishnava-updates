@@ -347,23 +347,31 @@ def is_recent_item(item: dict[str, str], days: int = 30) -> bool:
 
 
 def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
-    """Conservative Vishnu/Sri Vaishnava relevance filter."""
+    """
+    Strictly allow temple worship, deity, seva, pooja and temple-service updates.
+    A source being a Vishnu temple or a Google News search is NOT enough by itself.
+    """
     title = clean_text(item.get("title", "")).lower()
     summary = clean_text(item.get("summary", "")).lower()
     source_name = str(source.get("name", "")).lower()
     text = f"{title} {summary}"
 
-    # Explicit non-Vishnu subjects are excluded even if a broad source mentions them.
+    # Reject topics the user explicitly does not want, even when a temple is mentioned.
     excluded = (
         "shiva", "sivan", "nataraja", "murugan", "subramanya",
         "ganesha", "vinayagar", "durga", "kali", "amman",
-        "shaiva", "shakta",
+        "shaiva", "shakta", "politic", "election", "political party",
+        "minister", "mla", "mp ", "chief minister", "prime minister",
+        "actor", "actress", "film star", "cinema", "movie", "celebrity",
+        "land dispute", "land issue", "land acquisition", "land encroachment",
+        "property dispute", "temple land", "court case", "legal battle",
+        "litigation", "protest", "controversy", "scam", "fraud",
+        "murder", "arrest", "crime", "accident", "road project",
+        "politician", "party leader", "campaign", "vote",
     )
-    if any(word in text for word in excluded):
+    if any(term in text for term in excluded):
         return False
 
-    # Dedicated Vishnu/Sri Vaishnava sources may publish titles without repeating
-    # the deity's name in every headline.
     dedicated_source_terms = (
         "tirumala tirupati devasthanams", "ttd", "sri ranganathaswamy",
         "srirangam srimad andavan", "sri ahobila mutt", "anudinam",
@@ -375,23 +383,41 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "sri andal temple", "varadaraja perumal", "devarajaswamy",
         "aadhikesava", "sarangapani",
     )
-    if any(term in source_name for term in dedicated_source_terms):
-        return True
+    is_dedicated_source = any(term in source_name for term in dedicated_source_terms)
 
-    # Generic/community or department-wide sources require a positive signal.
-    positive = (
+    deity_terms = (
         "vishnu", "narayana", "perumal", "venkateswara", "venkateshwara",
         "ranganatha", "ranganathar", "govinda", "krishna", "rama",
         "narasimha", "varadaraja", "devaraja", "divya desam",
         "divya desams", "azhwar", "alwar", "acharya", "vaishnava",
-        "vaishnav", "sampradaya", "sri vaishnava", "ahobilam",
-        "melkote", "thirunarayanapuram", "namperumal",
+        "vaishnav", "sampradaya", "ahobilam", "melkote",
+        "thirunarayanapuram", "namperumal", "jagannath", "jagannatha",
+        "guruvayurappan", "banke bihari", "shrinathji", "padmanabha",
         "ஸ்ரீ", "பெருமாள்", "திருமால்", "நாராயண", "விஷ்ணு",
         "ரங்கநாத", "வேங்கட", "கிருஷ்ண", "ராம",
         "శ్రీ", "విష్ణు", "నారాయణ", "వేంకటేశ్వర", "రంగనాథ",
         "కృష్ణ", "రామ", "పెరుమాళ్",
     )
-    return any(term in text for term in positive)
+    if not is_dedicated_source and not any(term in text for term in deity_terms):
+        return False
+
+    # Only worship, deity appearance, temple rituals, sevas and practical temple
+    # services are eligible. General affairs and unrelated news are excluded.
+    temple_activity_terms = (
+        "seva", "seva booking", "darshan", "darshana", "pooja", "puja",
+        "archana", "abhishekam", "alankaram", "alankara", "adorned",
+        "decoration", "ornament", "procession", "utsavam", "utsav",
+        "brahmotsavam", "kalyanotsavam", "teppotsavam", "rathotsavam",
+        "vaikunta", "vaikuntha", "ekadasi", "ekadashi", "festival",
+        "worship", "ritual", "prayer", "prasadam", "prasad",
+        "annadanam", "nitya kainkaryam", "kainkaryam", "temple timings",
+        "darshan timings", "temple opens", "temple closed", "sanctum",
+        "sanctuary", "moolavar", "utsavar", "deity", "idol",
+        "namperumal", "thirumanjanam", "mangala harathi", "aarti",
+        "suprabhatam", "suprabhata", "tomala", "sahasranama",
+        "ஸ்ரீ", "பெருமாள்", "திரుమஞ்சனம்", "ఉత్సవం", "సేవ",
+    )
+    return any(term in text for term in temple_activity_terms)
 
 def main() -> int:
     token = os.getenv("DISCORD_BOT_TOKEN")
