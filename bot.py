@@ -229,26 +229,22 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
     endpoint = api_url.rstrip("/")
     if not endpoint.endswith("/translate"):
         endpoint += "/translate"
-    body = json.dumps(
-        {"q": texts, "source": "auto", "target": "en", "format": "text"},
-        ensure_ascii=False,
-    ).encode("utf-8")
-    request = urllib.request.Request(
-        endpoint, data=body,
-        headers={"Content-Type": "application/json", "User-Agent": "SriVaishnavaUpdates/1.0"},
-        method="POST",
-    )
-    with urllib.request.urlopen(request, timeout=18) as response:
-        result = json.loads(response.read().decode("utf-8"))
-    if isinstance(result, list):
-        translations = [x.get("translatedText", "") for x in result]
-    else:
-        translated = result.get("translatedText", "")
-        translations = translated if isinstance(translated, list) else [translated]
-    if len(translations) != len(texts):
-        raise RuntimeError("Translation service returned an unexpected number of translations.")
-    return [html.unescape(str(value)) for value in translations]
-
+    translated_texts: list[str] = []
+    for text in texts:
+        body = json.dumps(
+            {"q": text, "source": "auto", "target": "en", "format": "text"},
+            ensure_ascii=False,
+        ).encode("utf-8")
+        request = urllib.request.Request(
+            endpoint, data=body,
+            headers={"Content-Type": "application/json", "User-Agent": "SriVaishnavaUpdates/1.0"},
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=18) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        translated = result.get("translatedText", "") if isinstance(result, dict) else ""
+        translated_texts.append(html.unescape(str(translated)))
+    return translated_texts
 
 def prepare_english_translation(item: dict[str, str], api_url: str) -> None:
     """Keep the source title while adding an English translation when available."""
