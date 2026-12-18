@@ -418,7 +418,7 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "darshan timings", "temple opens", "temple closed", "sanctum",
         "sanctuary", "moolavar", "utsavar", "deity", "idol",
         "namperumal", "thirumanjanam", "mangala harathi", "aarti",
-        "suprabhatam", "suprabhata", "tomala", "sahasranama",
+        "suprabhatam", "suprabhata", "tomala", "sahasranama", "aarti", "arti", "dhwaja bandha", "patitapabana",
         "ஸ்ரீ", "பெருமாள்", "திரుమஞ்சனம்", "ఉత్సవం", "సేవ",
     )
     return any(term in text for term in temple_activity_terms)
