@@ -59,12 +59,12 @@
     {
       "name": "Arulmigu Sri Ranganathaswamy Temple, Srirangam — Tamil Nadu HR&CE",
       "type": "official",
-      "website_url": "https://srirangamranganathar.hrce.tn.gov.in/",
+      "website_url": "https://uat.hrce.tn.gov.in/hrcehome/index_temple.php?tid=25700",
       "feed_url": "",
-      "page_url": "https://srirangamranganathar.hrce.tn.gov.in/",
+      "page_url": "https://uat.hrce.tn.gov.in/hrcehome/index_temple.php?tid=25700",
       "enabled": true,
-      "status": "official_page_added_baseline_pending",
-      "notes": "Official Tamil Nadu HR&CE temple portal for Srirangam Ranganathaswamy Temple, festival notices, temple services and announcements. The temple complex includes multiple sannidhis; this is the central official portal found."
+      "status": "official_hrce_uat_portal_verified",
+      "notes": "Updated to the currently indexed official Tamil Nadu HR&CE temple-specific portal on uat.hrce.tn.gov.in (TM025700), which is responding in current checks. Includes Pooja, Festivals, Temple Booking Services, Temple Functions LIVE, Prasadam Booking and Invitations. Previous srirangamranganathar.hrce.tn.gov.in host was timing out in bot runs. Monitor this UAT-hosted official HR&CE portal instead."
     },
     {
       "name": "Tamil Nadu HR&CE — Department Events",
