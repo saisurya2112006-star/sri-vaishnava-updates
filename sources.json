@@ -437,6 +437,56 @@
       "status": "official_channel_verified",
       "notes": "Verified official SJTA Puri YouTube channel. Mahaprabhu darshan, dhwaja bandha rituals, temple sevas and festival coverage. First run baselines existing videos so only future temple updates are announced.",
       "baseline_on_first_run": true
+    },
+    {
+      "name": "Srirangam Ranganathaswamy Temple — Official HR&CE Portal (Updated)",
+      "type": "official",
+      "website_url": "https://uat.hrce.tn.gov.in/hrcehome/index_temple.php?tid=25700",
+      "page_url": "https://uat.hrce.tn.gov.in/hrcehome/index_temple.php?tid=25700",
+      "feed_url": "",
+      "enabled": true,
+      "status": "official_hrce_verified",
+      "notes": "Current Tamil Nadu HR&CE temple-specific portal for Arulmigu Aranganatha Swamy Temple, Srirangam (TM025700). Includes pooja, festivals, temple functions LIVE, invitations and official services. Highest priority Srirangam source."
+    },
+    {
+      "name": "Srirangam Temple — HR&CE Official Public Services",
+      "type": "official",
+      "website_url": "https://uat.hrce.tn.gov.in/hrcehome/public_services.php?tid=25700",
+      "page_url": "https://uat.hrce.tn.gov.in/hrcehome/public_services.php?tid=25700",
+      "feed_url": "",
+      "enabled": true,
+      "status": "official_hrce_services_verified",
+      "notes": "Official temple-specific devotee services: darshan bookings, seva/prasadam booking and temple facilities. Monitor for service notices and changes; not a general news source."
+    },
+    {
+      "name": "Dinamalar Temple News — Srirangam",
+      "type": "community",
+      "website_url": "https://temple.dinamalar.com/",
+      "page_url": "https://temple.dinamalar.com/",
+      "feed_url": "",
+      "enabled": true,
+      "status": "publisher_verified_srirangam_coverage",
+      "notes": "Tamil temple-news publisher. Verified recent Srirangam Namperumal alankaram and Pagal Pathu report dated 17 Dec 2026. Strict worship-only filter applies; exclude politics, land, crime and unrelated temple administration stories."
+    },
+    {
+      "name": "The News Mill — Srirangam Temple Reports",
+      "type": "community",
+      "website_url": "https://thenewsmill.com/",
+      "page_url": "https://thenewsmill.com/",
+      "feed_url": "",
+      "enabled": true,
+      "status": "publisher_verified_srirangam_coverage",
+      "notes": "Publisher verified with a 17 Dec 2026 Namperumal alankaram/Pagal Pathu report and temple image credit. Only worship/ritual/seva coverage should pass the strict filter."
+    },
+    {
+      "name": "TTD News — Srirangam Vaishnava Temple Relations",
+      "type": "official",
+      "website_url": "https://news.tirumala.org/",
+      "page_url": "https://news.tirumala.org/",
+      "feed_url": "",
+      "enabled": true,
+      "status": "official_ttd_publisher_srirangam_coverage",
+      "notes": "Official TTD news publisher. Verified Srirangam silk vastram offerings and annual Kaisika Ekadasi connection (20 Nov 2026). Keep only items explicitly about Srirangam and its temple worship/tradition."
     }
   ],
   "content_policy": {
