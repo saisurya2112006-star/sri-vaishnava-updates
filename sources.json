@@ -509,6 +509,16 @@
       "baseline_on_first_run": true,
       "status": "official_hrce_srirangam_service_listing_added",
       "notes": "Official Tamil Nadu HR&CE department listing of temple-specific booking notices, including Srirangam TM025700. Monitor linked Srirangam darshan, festival and seva booking notices only. Existing links will be baselined on first run; only newly discovered links can trigger posts."
+    },
+    {
+      "name": "Sri Lakshmi Narasimha Swamy Devasthanam, Ahobilam — Official News & Events",
+      "url": "https://www.samslnsd.com/news.php",
+      "feed_url": "",
+      "page_url": "https://www.samslnsd.com/news.php",
+      "enabled": true,
+      "baseline_on_first_run": true,
+      "status": "official_ahobilam_devasthanam_news_page_candidate",
+      "notes": "Official Devasthanam news/events page. Page-link extraction candidate; first run baselines existing links. Verify GitHub Actions fetch and newly discovered temple-update links before treating as operational."
     }
   ],
   "content_policy": {
