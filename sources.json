@@ -415,6 +415,36 @@
       "baseline_on_first_run": true,
       "status": "disabled_user_requested_no_google_news",
       "notes": "Google News backup for when the temple/ashram official website is slow or unavailable. Not an official temple source; original publisher links are retained. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
+    },
+    {
+      "name": "Guruvayur Devaswom — Official YouTube Darshan & Pooja",
+      "type": "official",
+      "website_url": "https://guruvayurdevaswom.in/",
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCgYLLt5Drs2Scd-J--JqDzQ",
+      "page_url": "",
+      "enabled": true,
+      "status": "official_channel_verified",
+      "notes": "Verified official Guruvayur Devaswom YouTube channel. Daily Uchapuja alankaram, darshan and temple rituals."
+    },
+    {
+      "name": "Shree Jagannatha Temple Administration, Puri — Official YouTube",
+      "type": "official",
+      "website_url": "https://shreejagannatha.in/",
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCstacpPsNLSiGcYe7qbF14Q",
+      "page_url": "",
+      "enabled": true,
+      "status": "official_channel_verified",
+      "notes": "Verified official SJTA Puri YouTube channel. Mahaprabhu darshan, dhwaja bandha rituals, temple sevas and festival coverage."
+    },
+    {
+      "name": "Shri Banke Bihari Ji Mandir — Official YouTube Darshan",
+      "type": "official",
+      "website_url": "https://www.bihariji.org/",
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCwh96MUAk0m81vEXaHVm6Ng",
+      "page_url": "",
+      "enabled": true,
+      "status": "official_channel_verified",
+      "notes": "Verified official temple channel. Daily Shrimukh darshan, Shringar Aarti, Rajbhog Aarti and Shayan Bhog Aarti."
     }
   ],
   "content_policy": {
