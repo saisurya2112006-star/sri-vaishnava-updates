@@ -385,7 +385,9 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "shrinathji", "nathdwara", "dwaraka tirumala", "dwarkadhish",
         "ram janmabhoomi", "parthasarathy", "srivilliputhur andal",
         "sri andal temple", "varadaraja perumal", "devarajaswamy",
-        "aadhikesava", "sarangapani",
+        "aadhikesava", "sarangapani", "srirangam temple — hr&ce official portal",
+        "srirangam temple — hr&ce official public services", "dinamalar temple news — srirangam",
+        "the news mill — srirangam temple reports", "ttd news — srirangam vaishnava temple relations",
     )
     is_dedicated_source = any(term in source_name for term in dedicated_source_terms)
 
