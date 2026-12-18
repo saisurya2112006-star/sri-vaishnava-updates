@@ -7,6 +7,8 @@ Configuration is read from sources.json.
 Required environment variables:
   DISCORD_BOT_TOKEN
   DISCORD_CHANNEL_ID
+Optional environment variable:
+  GOOGLE_TRANSLATE_API_KEY (enables automatic non-English to English translation)
 
 The monitor checks configured RSS/Atom feeds and website update pages.
 Website-only sources are baselined on first run to avoid reposting old links.
@@ -219,6 +221,41 @@ def format_announcement_text(title: str, summary: str) -> str:
     return text[:3500] if text else "Open the original source for details."
 
 
+
+def translate_to_english(texts: list[str], api_key: str) -> list[str]:
+    """Translate text to English with Google Cloud Translation API (language auto-detected)."""
+    if not api_key or not texts:
+        return texts
+    endpoint = "https://translation.googleapis.com/language/translate/v2?" + urllib.parse.urlencode({"key": api_key})
+    body = json.dumps({"q": texts, "target": "en", "format": "text"}, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        endpoint, data=body,
+        headers={"Content-Type": "application/json", "User-Agent": "SriVaishnavaUpdates/1.0"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=15) as response:
+        result = json.loads(response.read().decode("utf-8"))
+    translations = result.get("data", {}).get("translations", [])
+    if len(translations) != len(texts):
+        raise RuntimeError("Translation API returned an unexpected number of translations.")
+    return [html.unescape(x.get("translatedText", "")) for x in translations]
+
+
+def prepare_english_translation(item: dict[str, str], api_key: str) -> None:
+    """Keep the source title while adding an English translation when configured."""
+    if not api_key:
+        return
+    original_title = item.get("title", "")
+    original_summary = item.get("summary", "")
+    translated = translate_to_english([original_title, original_summary], api_key)
+    item["original_title"] = original_title
+    item["original_summary"] = original_summary
+    item["title"] = clean_text(translated[0]) or original_title
+    item["summary"] = clean_text(translated[1]) if len(translated) > 1 else original_summary
+    if item["title"] != original_title:
+        item["translation_added"] = "true"
+
+
 def discord_send(token: str, channel_id: str, source: dict[str, Any],
                  item: dict[str, str]) -> None:
     source_name = str(source.get("name", "Sri Vaishnava source"))
@@ -226,6 +263,9 @@ def discord_send(token: str, channel_id: str, source: dict[str, Any],
     label = "Official source" if source_type == "official" else "Community source"
 
     description = format_announcement_text(item["title"], item.get("summary", ""))
+    original_title = item.get("original_title", "")
+    if original_title and original_title != item["title"]:
+        description = f"**Original:** {original_title}\n\n{description}"
     published = item["published"][:100] if item["published"] else "Date not provided by source"
 
     payload = {
@@ -428,6 +468,11 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
 def main() -> int:
     token = os.getenv("DISCORD_BOT_TOKEN")
     channel_id = os.getenv("DISCORD_CHANNEL_ID")
+    translation_api_key = os.getenv("GOOGLE_TRANSLATE_API_KEY", "").strip()
+    if translation_api_key:
+        print("Automatic English translation: enabled.")
+    else:
+        print("Automatic English translation: disabled (GOOGLE_TRANSLATE_API_KEY secret not configured).")
     if not token or not channel_id:
         print("Missing DISCORD_BOT_TOKEN or DISCORD_CHANNEL_ID secret.", file=sys.stderr)
         return 2
@@ -552,6 +597,13 @@ def main() -> int:
                         print(f"No publisher article image found for: {item['title']}")
                 elif not item.get("image"):
                     item["image"] = extract_article_image(item["link"])
+                if translation_api_key:
+                    try:
+                        prepare_english_translation(item, translation_api_key)
+                        if item.get("translation_added") == "true":
+                            print(f"Translated headline to English: {item['title']}")
+                    except Exception as translation_error:
+                        print(f"Translation failed; posting original-language content: {translation_error}")
                 discord_send(token, channel_id, source, item)
                 seen.add(key)
                 newly_seen.append(key)
