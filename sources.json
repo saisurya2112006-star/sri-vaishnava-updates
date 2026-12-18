@@ -487,6 +487,28 @@
       "enabled": true,
       "status": "official_ttd_publisher_srirangam_coverage",
       "notes": "Official TTD news publisher. Verified Srirangam silk vastram offerings and annual Kaisika Ekadasi connection (20 Nov 2026). Keep only items explicitly about Srirangam and its temple worship/tradition."
+    },
+    {
+      "name": "Srirangam HR&CE — Official e-Ticket and Festival Registration",
+      "type": "official",
+      "website_url": "https://uat.hrce.tn.gov.in/eservices/registration_serviceinfo.php?tid=25700",
+      "feed_url": "",
+      "page_url": "https://uat.hrce.tn.gov.in/eservices/registration_serviceinfo.php?tid=25700",
+      "enabled": true,
+      "baseline_on_first_run": true,
+      "status": "official_hrce_srirangam_e_ticket_page_added",
+      "notes": "Official Tamil Nadu HR&CE e-services page for Arulmigu Aranganatha Swamy Temple, Srirangam (TM025700). Monitor linked festival, darshan e-ticket and registration notices. Existing links will be baselined on first run; only newly discovered links can trigger posts."
+    },
+    {
+      "name": "Srirangam HR&CE — Official Temple Booking and Service Notices",
+      "type": "official",
+      "website_url": "https://uat.hrce.tn.gov.in/eservices/temple_registration_info.php",
+      "feed_url": "",
+      "page_url": "https://uat.hrce.tn.gov.in/eservices/temple_registration_info.php",
+      "enabled": true,
+      "baseline_on_first_run": true,
+      "status": "official_hrce_srirangam_service_listing_added",
+      "notes": "Official Tamil Nadu HR&CE department listing of temple-specific booking notices, including Srirangam TM025700. Monitor linked Srirangam darshan, festival and seva booking notices only. Existing links will be baselined on first run; only newly discovered links can trigger posts."
     }
   ],
   "content_policy": {
