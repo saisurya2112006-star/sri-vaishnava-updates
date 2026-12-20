@@ -223,32 +223,58 @@ def format_announcement_text(title: str, summary: str) -> str:
 
 
 def translate_to_english(texts: list[str], api_url: str) -> list[str]:
-    """Translate text to English, trying several public LibreTranslate mirrors."""
-    if not texts:
-        return texts
-
+    """Keep English unchanged and translate other languages into English."""
+    translated_texts: list[str] = []
+    libre_endpoints = []
     configured = api_url.strip().rstrip("/") if api_url else ""
-    endpoints = []
     if configured:
-        endpoints.append(configured)
-    endpoints.extend([
+        libre_endpoints.append(configured)
+    libre_endpoints.extend([
         "https://translate.fedilab.app",
         "https://translate.cutie.dating",
         "https://translate.terraprint.co",
         "https://translate.argosopentech.com",
     ])
-    # Keep order while removing duplicate endpoint URLs.
-    endpoints = list(dict.fromkeys(endpoints))
+    libre_endpoints = list(dict.fromkeys(libre_endpoints))
 
-    translated_texts: list[str] = []
     for original in texts:
         if not original.strip():
             translated_texts.append(original)
             continue
 
-        last_error: Exception | None = None
+        # Google Translate's public web endpoint detects the source language.
+        # If it detects English, preserve the original text without translating.
+        try:
+            query = urllib.parse.urlencode({
+                "client": "gtx", "sl": "auto", "tl": "en",
+                "dt": "t", "q": original,
+            })
+            url = "https://translate.googleapis.com/translate_a/single?" + query
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "Mozilla/5.0 SriVaishnavaUpdates/1.0"}
+            )
+            with urllib.request.urlopen(request, timeout=15) as response:
+                result = json.loads(response.read().decode("utf-8"))
+            detected_language = str(result[2]).lower() if len(result) > 2 else ""
+            if detected_language.startswith("en"):
+                translated_texts.append(original)
+                print("Translation skipped: source text is already English.")
+                continue
+            google_text = "".join(
+                str(segment[0]) for segment in result[0]
+                if isinstance(segment, list) and segment and segment[0]
+            )
+            if google_text.strip():
+                translated_texts.append(html.unescape(google_text))
+                print(f"Google translation succeeded (detected source: {detected_language or 'unknown'}).")
+                continue
+        except Exception as exc:
+            print(f"Google translation endpoint unavailable: {exc}")
+
+        # Fallback to public LibreTranslate-compatible mirrors.
         translated = ""
-        for base_url in endpoints:
+        last_error: Exception | None = None
+        for base_url in libre_endpoints:
             endpoint = base_url if base_url.endswith("/translate") else base_url + "/translate"
             body = json.dumps(
                 {"q": original, "source": "auto", "target": "en", "format": "text"},
@@ -265,16 +291,17 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
                 candidate = result.get("translatedText", "") if isinstance(result, dict) else ""
                 if candidate and str(candidate).strip():
                     translated = html.unescape(str(candidate))
-                    print(f"Translation service succeeded: {base_url}")
+                    print(f"LibreTranslate fallback succeeded: {base_url}")
                     break
                 last_error = RuntimeError(f"{base_url} returned no translatedText")
             except Exception as exc:
                 last_error = exc
-                print(f"Translation service unavailable ({base_url}): {exc}")
+                print(f"Translation mirror unavailable ({base_url}): {exc}")
 
-        if not translated:
-            raise RuntimeError(f"All free translation mirrors failed; last error: {last_error}")
-        translated_texts.append(translated)
+        if translated:
+            translated_texts.append(translated)
+        else:
+            raise RuntimeError(f"All translation services failed; last error: {last_error}")
 
     return translated_texts
 
