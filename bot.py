@@ -223,27 +223,59 @@ def format_announcement_text(title: str, summary: str) -> str:
 
 
 def translate_to_english(texts: list[str], api_url: str) -> list[str]:
-    """Translate text to English through a LibreTranslate-compatible endpoint."""
-    if not api_url or not texts:
+    """Translate text to English, trying several public LibreTranslate mirrors."""
+    if not texts:
         return texts
-    endpoint = api_url.rstrip("/")
-    if not endpoint.endswith("/translate"):
-        endpoint += "/translate"
+
+    configured = api_url.strip().rstrip("/") if api_url else ""
+    endpoints = []
+    if configured:
+        endpoints.append(configured)
+    endpoints.extend([
+        "https://translate.fedilab.app",
+        "https://translate.cutie.dating",
+        "https://translate.terraprint.co",
+        "https://translate.argosopentech.com",
+    ])
+    # Keep order while removing duplicate endpoint URLs.
+    endpoints = list(dict.fromkeys(endpoints))
+
     translated_texts: list[str] = []
-    for text in texts:
-        body = json.dumps(
-            {"q": text, "source": "auto", "target": "en", "format": "text"},
-            ensure_ascii=False,
-        ).encode("utf-8")
-        request = urllib.request.Request(
-            endpoint, data=body,
-            headers={"Content-Type": "application/json", "User-Agent": "SriVaishnavaUpdates/1.0"},
-            method="POST",
-        )
-        with urllib.request.urlopen(request, timeout=18) as response:
-            result = json.loads(response.read().decode("utf-8"))
-        translated = result.get("translatedText", "") if isinstance(result, dict) else ""
-        translated_texts.append(html.unescape(str(translated)))
+    for original in texts:
+        if not original.strip():
+            translated_texts.append(original)
+            continue
+
+        last_error: Exception | None = None
+        translated = ""
+        for base_url in endpoints:
+            endpoint = base_url if base_url.endswith("/translate") else base_url + "/translate"
+            body = json.dumps(
+                {"q": original, "source": "auto", "target": "en", "format": "text"},
+                ensure_ascii=False,
+            ).encode("utf-8")
+            request = urllib.request.Request(
+                endpoint, data=body,
+                headers={"Content-Type": "application/json", "User-Agent": "SriVaishnavaUpdates/1.0"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=12) as response:
+                    result = json.loads(response.read().decode("utf-8"))
+                candidate = result.get("translatedText", "") if isinstance(result, dict) else ""
+                if candidate and str(candidate).strip():
+                    translated = html.unescape(str(candidate))
+                    print(f"Translation service succeeded: {base_url}")
+                    break
+                last_error = RuntimeError(f"{base_url} returned no translatedText")
+            except Exception as exc:
+                last_error = exc
+                print(f"Translation service unavailable ({base_url}): {exc}")
+
+        if not translated:
+            raise RuntimeError(f"All free translation mirrors failed; last error: {last_error}")
+        translated_texts.append(translated)
+
     return translated_texts
 
 def prepare_english_translation(item: dict[str, str], api_url: str) -> None:
