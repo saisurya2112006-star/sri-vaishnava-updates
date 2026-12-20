@@ -46,6 +46,14 @@ def read_json(path: Path, default: Any) -> Any:
         raise RuntimeError(f"{path.name} contains invalid JSON: {exc}") from exc
 
 
+def global_title_key(title: str) -> str:
+    """Stable cross-source key so the same story is announced only once."""
+    normalized = clean_text(title).casefold()
+    normalized = re.sub(r"[^a-z0-9]+", " ", normalized)
+    normalized = re.sub(r"\\s+", " ", normalized).strip()
+    return f"__story_title__::{normalized}" if normalized else ""
+
+
 def clean_text(value: str) -> str:
     value = re.sub(r"<[^>]+>", " ", value or "")
     value = html.unescape(value)
@@ -669,9 +677,27 @@ def main() -> int:
                             print(f"Translated headline to English: {item['title']}")
                     except Exception as translation_error:
                         print(f"Translation failed; posting original-language content: {translation_error}")
+
+                # Cross-source duplicate protection: compare the translated headline
+                # and the original headline, so mirrors of the same story are skipped.
+                title_keys = {
+                    global_title_key(item.get("title", "")),
+                    global_title_key(item.get("original_title", "")),
+                }
+                title_keys.discard("")
+                duplicate_title = next((title_key for title_key in title_keys if title_key in seen), None)
+                if duplicate_title:
+                    print(f"Skipped duplicate story already announced by another source: {item['title']}")
+                    seen.add(key)
+                    newly_seen.append(key)
+                    continue
+
                 discord_send(token, channel_id, source, item)
                 seen.add(key)
                 newly_seen.append(key)
+                for title_key in title_keys:
+                    seen.add(title_key)
+                    newly_seen.append(title_key)
                 posted += 1
                 source_counts["posted"] += 1
                 print(f"Posted: {item['title']} ({source.get('name', feed_url)})")
