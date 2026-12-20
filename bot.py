@@ -557,7 +557,7 @@ def main() -> int:
 
     state = read_json(STATE_FILE, {"seen": []})
     seen = set(state.get("seen", []))
-    # Seed the duplicate shown in the operator report so it is not reposted again.\n    seen.add(global_title_key("PROCESSION OF SWARNA RATHAM HELD _ Swarna Ratham procession of Srivari is held in splendor"))\n    newly_seen: list[str] = []
+    newly_seen: list[str] = []
     posted = 0
     checked_ok = 0
     checked_empty = 0
