@@ -142,7 +142,8 @@
         "image": "https://i1.ytimg.com/vi/0QXUq4k-GlM/hqdefault.jpg"
       },
       "first_seen": "2026-12-21T13:38:05.161758+00:00",
-      "notice_sent": true
+      "notice_sent": true,
+      "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "key": "Guruvayur Devaswom — Official YouTube Darshan & Pooja::yt:video:QpD6sWUHAHQ",
@@ -166,7 +167,8 @@
         "image": "https://i2.ytimg.com/vi/QpD6sWUHAHQ/hqdefault.jpg"
       },
       "first_seen": "2026-12-21T13:38:19.653783+00:00",
-      "notice_sent": true
+      "notice_sent": true,
+      "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167536",
