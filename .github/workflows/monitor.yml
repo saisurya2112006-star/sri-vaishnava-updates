@@ -37,7 +37,7 @@ jobs:
       - name: Save duplicate-prevention history safely
         shell: bash
         run: |
-          if [[ -z "$(git status --porcelain seen.json)" ]]; then
+          if [[ -z "$(git status --porcelain seen.json pending_translations.json)" ]]; then
             echo "No history changes to save."
             exit 0
           fi
@@ -49,6 +49,7 @@ jobs:
           # run is monitoring. Merge both seen lists before retrying the push.
           for attempt in 1 2 3; do
             cp seen.json /tmp/local_seen.json
+          if [[ -f pending_translations.json ]]; then cp pending_translations.json /tmp/local_pending_translations.json; else printf '{"items":[]}\n' > /tmp/local_pending_translations.json; fi
             git fetch origin main
             git reset --hard origin/main
 
@@ -76,14 +77,34 @@ jobs:
               json.dumps(remote, ensure_ascii=False, indent=2) + "\n",
               encoding="utf-8",
           )
+          pending_path = Path("pending_translations.json")
+          local_pending_path = Path("/tmp/local_pending_translations.json")
+          def load_pending(path):
+              try:
+                  data = json.loads(path.read_text(encoding="utf-8"))
+                  return data if isinstance(data, dict) else {"items": []}
+              except (FileNotFoundError, json.JSONDecodeError):
+                  return {"items": []}
+          remote_pending = load_pending(pending_path)
+          local_pending = load_pending(local_pending_path)
+          combined = remote_pending.get("items", []) + local_pending.get("items", [])
+          unique = {}
+          for item in combined:
+              key = item.get("key") or json.dumps(item.get("item", {}), sort_keys=True, ensure_ascii=False)
+              unique[key] = item
+          remote_pending["items"] = list(unique.values())[-1000:]
+          pending_path.write_text(
+              json.dumps(remote_pending, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
           PY
 
-            if git diff --quiet -- seen.json; then
+            if git diff --quiet -- seen.json pending_translations.json; then
               echo "History already up to date."
               exit 0
             fi
 
-            git add seen.json
+            git add seen.json pending_translations.json
             git commit -m "Update posted-item history"
             if git push origin HEAD:main; then
               echo "Posted-item history saved."
