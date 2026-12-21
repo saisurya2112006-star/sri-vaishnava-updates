@@ -232,40 +232,49 @@ def format_announcement_text(title: str, summary: str) -> str:
 
 
 def translate_to_english(texts: list[str], api_url: str) -> list[str]:
-    """Keep English unchanged and translate other languages into English."""
+    """Translate non-English text to English using an ordered provider fallback chain."""
     translated_texts: list[str] = []
-    libre_endpoints = []
     configured = api_url.strip().rstrip("/") if api_url else ""
-    if configured:
-        libre_endpoints.append(configured)
-    libre_endpoints.extend([
+    libre_endpoints = list(dict.fromkeys([
+        configured,
         "https://translate.fedilab.app",
         "https://translate.cutie.dating",
         "https://translate.terraprint.co",
         "https://translate.argosopentech.com",
-    ])
-    libre_endpoints = list(dict.fromkeys(libre_endpoints))
+    ]))
+    libre_endpoints = [url for url in libre_endpoints if url]
+
+    # MyMemory requires an explicit source language. Detect common Indian scripts.
+    script_languages = [
+        ("ta", r"[\\u0B80-\\u0BFF]"),
+        ("te", r"[\\u0C00-\\u0C7F]"),
+        ("ml", r"[\\u0D00-\\u0D7F]"),
+        ("kn", r"[\\u0C80-\\u0CFF]"),
+        ("hi", r"[\\u0900-\\u097F]"),
+        ("bn", r"[\\u0980-\\u09FF]"),
+        ("gu", r"[\\u0A80-\\u0AFF]"),
+        ("pa", r"[\\u0A00-\\u0A7F]"),
+        ("mr", r"[\\u0900-\\u097F]"),
+    ]
 
     for original in texts:
         if not original.strip():
             translated_texts.append(original)
             continue
 
-        # Google Translate's public web endpoint detects the source language.
-        # If it detects English, preserve the original text without translating.
+        # 1. Google Translate web endpoint (best first choice for Indian languages).
         try:
             query = urllib.parse.urlencode({
-                "client": "gtx", "sl": "auto", "tl": "en",
-                "dt": "t", "q": original,
+                "client": "gtx", "sl": "auto", "tl": "en", "dt": "t", "q": original,
             })
-            url = "https://translate.googleapis.com/translate_a/single?" + query
             request = urllib.request.Request(
-                url, headers={"User-Agent": "Mozilla/5.0 SriVaishnavaUpdates/1.0"}
+                "https://translate.googleapis.com/translate_a/single?" + query,
+                headers={"User-Agent": "Mozilla/5.0 SriVaishnavaUpdates/1.0"},
             )
             with urllib.request.urlopen(request, timeout=15) as response:
                 result = json.loads(response.read().decode("utf-8"))
-            detected_language = str(result[2]).lower() if len(result) > 2 else ""
-            if detected_language.startswith("en"):
+            detected = str(result[2]).lower() if len(result) > 2 else ""
+            if detected.startswith("en"):
                 translated_texts.append(original)
                 print("Translation skipped: source text is already English.")
                 continue
@@ -273,14 +282,77 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
                 str(segment[0]) for segment in result[0]
                 if isinstance(segment, list) and segment and segment[0]
             )
-            if google_text.strip():
+            if google_text.strip() and not contains_non_latin_script(google_text):
                 translated_texts.append(html.unescape(google_text))
-                print(f"Google translation succeeded (detected source: {detected_language or 'unknown'}).")
+                print(f"Provider 1/4 succeeded: Google Translate (source={detected or 'auto'}).")
                 continue
         except Exception as exc:
-            print(f"Google translation endpoint unavailable: {exc}")
+            print(f"Provider 1/4 Google Translate failed: {exc}")
 
-        # Fallback to public LibreTranslate-compatible mirrors.
+        # 2. Lingva public REST API (Google-backed alternative frontend).
+        try:
+            lingva_url = "https://lingva.ml/api/v1/auto/en/" + urllib.parse.quote(original, safe="")
+            request = urllib.request.Request(
+                lingva_url, headers={"User-Agent": "SriVaishnavaUpdates/1.0"}
+            )
+            with urllib.request.urlopen(request, timeout=15) as response:
+                result = json.loads(response.read().decode("utf-8"))
+            lingva_text = result.get("translation", "") if isinstance(result, dict) else ""
+            if lingva_text.strip() and not contains_non_latin_script(lingva_text):
+                translated_texts.append(html.unescape(lingva_text))
+                print("Provider 2/4 succeeded: Lingva.")
+                continue
+        except Exception as exc:
+            print(f"Provider 2/4 Lingva failed: {exc}")
+
+        # 3. MyMemory machine-translation fallback; requests are limited to 500 bytes.
+        source_language = next(
+            (code for code, pattern in script_languages if re.search(pattern, original)),
+            None,
+        )
+        if source_language:
+            try:
+                chunks = []
+                remaining = original
+                while remaining:
+                    encoded = remaining.encode("utf-8")
+                    if len(encoded) <= 480:
+                        chunk, remaining = remaining, ""
+                    else:
+                        cut = 480
+                        while cut > 0 and (encoded[cut] & 0xC0) == 0x80:
+                            cut -= 1
+                        prefix = encoded[:cut].decode("utf-8", errors="ignore")
+                        split_at = max(prefix.rfind(" "), prefix.rfind("\\n"))
+                        if split_at > 100:
+                            prefix = prefix[:split_at]
+                            cut = len(prefix.encode("utf-8"))
+                        chunk = encoded[:cut].decode("utf-8", errors="ignore")
+                        remaining = encoded[cut:].decode("utf-8", errors="ignore").lstrip()
+                    params = urllib.parse.urlencode({
+                        "q": chunk, "langpair": f"{source_language}|en", "mt": "1",
+                    })
+                    request = urllib.request.Request(
+                        "https://api.mymemory.translated.net/get?" + params,
+                        headers={"User-Agent": "SriVaishnavaUpdates/1.0"},
+                    )
+                    with urllib.request.urlopen(request, timeout=15) as response:
+                        data = json.loads(response.read().decode("utf-8"))
+                    translated = data.get("responseData", {}).get("translatedText", "")
+                    if int(data.get("responseStatus", 200)) != 200 or not translated.strip():
+                        raise RuntimeError(data.get("responseDetails", "empty translation"))
+                    chunks.append(html.unescape(translated))
+                mymemory_text = " ".join(chunks)
+                if mymemory_text.strip() and not contains_non_latin_script(mymemory_text):
+                    translated_texts.append(mymemory_text)
+                    print(f"Provider 3/4 succeeded: MyMemory ({source_language}->en).")
+                    continue
+            except Exception as exc:
+                print(f"Provider 3/4 MyMemory failed: {exc}")
+        else:
+            print("Provider 3/4 MyMemory skipped: source script is not mapped.")
+
+        # 4. LibreTranslate-compatible public mirrors, in the configured order.
         translated = ""
         last_error: Exception | None = None
         for base_url in libre_endpoints:
@@ -296,21 +368,21 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
             )
             try:
                 with urllib.request.urlopen(request, timeout=12) as response:
-                    result = json.loads(response.read().decode("utf-8"))
-                candidate = result.get("translatedText", "") if isinstance(result, dict) else ""
-                if candidate and str(candidate).strip():
+                    data = json.loads(response.read().decode("utf-8"))
+                candidate = data.get("translatedText", "") if isinstance(data, dict) else ""
+                if candidate and str(candidate).strip() and not contains_non_latin_script(str(candidate)):
                     translated = html.unescape(str(candidate))
-                    print(f"LibreTranslate fallback succeeded: {base_url}")
+                    print(f"Provider 4/4 succeeded: LibreTranslate mirror {base_url}.")
                     break
-                last_error = RuntimeError(f"{base_url} returned no translatedText")
+                last_error = RuntimeError(f"{base_url} returned no valid English translation")
             except Exception as exc:
                 last_error = exc
-                print(f"Translation mirror unavailable ({base_url}): {exc}")
+                print(f"LibreTranslate mirror failed ({base_url}): {exc}")
 
         if translated:
             translated_texts.append(translated)
         else:
-            raise RuntimeError(f"All translation services failed; last error: {last_error}")
+            raise RuntimeError(f"All translation providers failed; last error: {last_error}")
 
     return translated_texts
 
