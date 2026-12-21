@@ -34,6 +34,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent
 SOURCES_FILE = ROOT / "sources.json"
 STATE_FILE = ROOT / "seen.json"
+PENDING_FILE = ROOT / "pending_translations.json"
 DISCORD_API = "https://discord.com/api/v10"
 
 
@@ -346,6 +347,44 @@ def prepare_english_translation(item: dict[str, str], api_url: str) -> None:
         item["summary"] = clean_text(translated[1])
 
 
+def discord_send_pending(token: str, channel_id: str, source: dict[str, Any],
+                         item: dict[str, str]) -> None:
+    """Notify the announcements channel that an important non-English item is awaiting translation."""
+    source_name = str(source.get("name", "Sri Vaishnava source"))
+    original = item.get("title", "Non-English temple update")
+    payload = {
+        "embeds": [{
+            "title": "TRANSLATION PENDING — Temple update",
+            "url": item.get("link", ""),
+            "description": (
+                "This update is saved and will be retried automatically. "
+                "It has **not** been discarded.\n\n"
+                f"**Original headline:** {original[:900]}\n\n"
+                "The English announcement will be published when translation succeeds."
+            ),
+            "fields": [
+                {"name": "Source", "value": source_name[:256], "inline": False},
+                {"name": "Status", "value": "Saved for automatic translation retry", "inline": False},
+            ],
+            "footer": {"text": "Sri Vaishnava Updates • Translation Pending"},
+        }]
+    }
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(
+        f"{DISCORD_API}/channels/{channel_id}/messages",
+        data=body,
+        headers={
+            "Authorization": f"Bot {token}",
+            "Content-Type": "application/json",
+            "User-Agent": "SriVaishnavaUpdates/1.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=25) as response:
+        if response.status not in (200, 201):
+            raise RuntimeError(f"Discord returned HTTP {response.status} for pending notice")
+
+
 def discord_send(token: str, channel_id: str, source: dict[str, Any],
                  item: dict[str, str]) -> None:
     source_name = str(source.get("name", "Sri Vaishnava source"))
@@ -577,6 +616,8 @@ def main() -> int:
         raise RuntimeError("sources.json must contain a 'sources' list.")
 
     state = read_json(STATE_FILE, {"seen": []})
+    pending_data = read_json(PENDING_FILE, {"items": []})
+    pending_queue: list[dict[str, Any]] = list(pending_data.get("items", []))
     seen = set(state.get("seen", []))
     newly_seen: list[str] = []
     posted = 0
@@ -664,13 +705,6 @@ def main() -> int:
                     totals["stale_or_undated"] += 1
                     source_counts["stale"] += 1
                     continue
-                if not is_in_scope(item, source):
-                    print(f"Filtered out as not clearly Vishnu/Sri Vaishnava: {item['title']}")
-                    seen.add(key)
-                    newly_seen.append(key)
-                    totals["scope_filtered"] += 1
-                    source_counts["filtered"] += 1
-                    continue
                 totals["eligible_new"] += 1
                 # Google News RSS often supplies its own generic logo instead of
                 # the publisher's photograph. For aggregator-backed items, always
@@ -698,9 +732,35 @@ def main() -> int:
                             print(f"Translated headline to English: {item['title']}")
                     except Exception as translation_error:
                         if contains_non_latin_script(item.get("title", "")):
-                            print(f"Skipped non-English item because translation failed: {translation_error}")
+                            print(f"Translation failed; saving item for retry: {translation_error}")
+                            pending_entry = {
+                                "key": key,
+                                "source": source,
+                                "item": item,
+                                "first_seen": datetime.now(timezone.utc).isoformat(),
+                                "notice_sent": False,
+                            }
+                            pending_queue.append(pending_entry)
+                            try:
+                                discord_send_pending(token, channel_id, source, item)
+                                pending_entry["notice_sent"] = True
+                                print(f"Translation-pending notice sent: {item.get('title', '')}")
+                            except Exception as notice_error:
+                                print(f"Could not send translation-pending notice: {notice_error}")
+                            seen.add(key)
+                            newly_seen.append(key)
                             continue
                         print(f"Translation unavailable for optional summary; continuing with English headline: {translation_error}")
+
+                # Apply topic filtering only after translation, so Tamil/Telugu
+                # political or unrelated stories are not misclassified by script.
+                if not is_in_scope(item, source):
+                    print(f"Filtered out as not clearly Vishnu/Sri Vaishnava after translation: {item['title']}")
+                    seen.add(key)
+                    newly_seen.append(key)
+                    totals["scope_filtered"] += 1
+                    source_counts["filtered"] += 1
+                    continue
 
                 # Cross-source duplicate protection: compare the translated headline
                 # and the original headline, so mirrors of the same story are skipped.
@@ -737,6 +797,48 @@ def main() -> int:
         except Exception as exc:
             failed += 1
             print(f"Source failed ({source.get('name', feed_url)}): {exc}", file=sys.stderr)
+
+    # Retry previously saved non-English items on every scheduled run.
+    still_pending: list[dict[str, Any]] = []
+    for pending_entry in pending_queue:
+        pending_item = dict(pending_entry.get("item", {}))
+        pending_source = dict(pending_entry.get("source", {}))
+        pending_key = str(pending_entry.get("key", ""))
+        try:
+            prepare_english_translation(pending_item, translation_api_url)
+            if contains_non_latin_script(pending_item.get("title", "")):
+                raise RuntimeError("Retry did not produce an English headline.")
+            if not is_in_scope(pending_item, pending_source):
+                print(f"Pending item rejected by translated content policy: {pending_item.get('title', '')}")
+                continue
+            title_keys = {
+                global_title_key(pending_item.get("title", "")),
+                global_title_key(pending_item.get("original_title", "")),
+            }
+            title_keys.discard("")
+            if any(title_key in seen for title_key in title_keys):
+                print(f"Pending item skipped as duplicate: {pending_item.get('title', '')}")
+                continue
+            discord_send(token, channel_id, pending_source, pending_item)
+            if pending_key:
+                seen.add(pending_key)
+                newly_seen.append(pending_key)
+            for title_key in title_keys:
+                seen.add(title_key)
+                newly_seen.append(title_key)
+            posted += 1
+            print(f"Published previously pending item in English: {pending_item.get('title', '')}")
+        except Exception as retry_error:
+            pending_entry["item"] = pending_item
+            pending_entry["last_error"] = str(retry_error)[:500]
+            still_pending.append(pending_entry)
+            print(f"Translation still pending; retained for next run: {retry_error}")
+
+    pending_data["items"] = still_pending
+    PENDING_FILE.write_text(
+        json.dumps(pending_data, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
     # Keep a bounded history to prevent the state file growing forever.
     history = list(state.get("seen", [])) + newly_seen
