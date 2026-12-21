@@ -618,6 +618,7 @@ def main() -> int:
     state = read_json(STATE_FILE, {"seen": []})
     pending_data = read_json(PENDING_FILE, {"items": []})
     pending_queue: list[dict[str, Any]] = list(pending_data.get("items", []))
+    pending_at_start = list(pending_queue)
     seen = set(state.get("seen", []))
     newly_seen: list[str] = []
     posted = 0
@@ -799,8 +800,8 @@ def main() -> int:
             print(f"Source failed ({source.get('name', feed_url)}): {exc}", file=sys.stderr)
 
     # Retry previously saved non-English items on every scheduled run.
-    still_pending: list[dict[str, Any]] = []
-    for pending_entry in pending_queue:
+    still_pending: list[dict[str, Any]] = list(pending_queue[len(pending_at_start):])
+    for pending_entry in pending_at_start:
         pending_item = dict(pending_entry.get("item", {}))
         pending_source = dict(pending_entry.get("source", {}))
         pending_key = str(pending_entry.get("key", ""))
