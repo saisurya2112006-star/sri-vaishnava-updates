@@ -313,21 +313,37 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
 
     return translated_texts
 
+def contains_non_latin_script(value: str) -> bool:
+    """Detect common Indian scripts and other non-Latin writing systems."""
+    return bool(re.search(
+        r"[\\u0900-\\u0DFF\\u0E00-\\u0E7F\\u0F00-\\u0FFF"
+        r"\\u1000-\\u109F\\u1780-\\u17FF\\u3040-\\u30FF"
+        r"\\u3400-\\u9FFF\\uAC00-\\uD7AF]",
+        value or "",
+    ))
+
+
 def prepare_english_translation(item: dict[str, str], api_url: str) -> None:
     """Keep the source title while adding an English translation when available."""
-    if not api_url:
-        return
     original_title = item.get("title", "")
     original_summary = item.get("summary", "")
-    translated = translate_to_english([original_title, original_summary], api_url)
-    translated_title = clean_text(translated[0]) or original_title
-    translated_summary = clean_text(translated[1]) if len(translated) > 1 else original_summary
-    if translated_title != original_title:
-        item["original_title"] = original_title
-        item["title"] = translated_title
-        item["translation_added"] = "true"
-    if translated_summary and translated_summary != original_summary:
-        item["summary"] = translated_summary
+    # English headlines are already suitable: do not call a translation API.
+    if not contains_non_latin_script(original_title):
+        return
+    if not api_url:
+        raise RuntimeError("No translation service is configured for a non-English headline.")
+    translated = translate_to_english(
+        [original_title] + ([original_summary] if original_summary and contains_non_latin_script(original_summary) else []),
+        api_url,
+    )
+    translated_title = clean_text(translated[0])
+    if not translated_title or contains_non_latin_script(translated_title):
+        raise RuntimeError("Translation did not produce an English headline.")
+    item["original_title"] = original_title
+    item["title"] = translated_title
+    item["translation_added"] = "true"
+    if len(translated) > 1 and translated[1].strip():
+        item["summary"] = clean_text(translated[1])
 
 
 def discord_send(token: str, channel_id: str, source: dict[str, Any],
@@ -486,6 +502,11 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "temple visit", "visit to the temple", "visits the temple",
         "visited the temple", "arrives at temple", "arrives at the temple",
         "actor visits", "actress visits", "politician visits",
+        "janata darshan", "public grievance", "grievance redressal",
+        "youth opportunities", "lucknow janata", "cm highlights",
+        "chief minister highlights", "chief minister reviews",
+        "chief minister inaugurates", "chief minister launches",
+        "yogi adityanath", "press conference", "political rally",
     )
     if any(term in text for term in excluded):
         return False
@@ -676,7 +697,10 @@ def main() -> int:
                         if item.get("translation_added") == "true":
                             print(f"Translated headline to English: {item['title']}")
                     except Exception as translation_error:
-                        print(f"Translation failed; posting original-language content: {translation_error}")
+                        if contains_non_latin_script(item.get("title", "")):
+                            print(f"Skipped non-English item because translation failed: {translation_error}")
+                            continue
+                        print(f"Translation unavailable for optional summary; continuing with English headline: {translation_error}")
 
                 # Cross-source duplicate protection: compare the translated headline
                 # and the original headline, so mirrors of the same story are skipped.
