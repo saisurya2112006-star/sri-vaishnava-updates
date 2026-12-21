@@ -21,7 +21,8 @@
         "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261221114147255553.jpg"
       },
       "first_seen": "2026-12-21T07:07:05.778498+00:00",
-      "notice_sent": true
+      "notice_sent": true,
+      "last_error": "All translation services failed; last error: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167503",
@@ -44,7 +45,8 @@
         "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261221111314168627.jpg"
       },
       "first_seen": "2026-12-21T07:07:20.327643+00:00",
-      "notice_sent": true
+      "notice_sent": true,
+      "last_error": "All translation services failed; last error: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167497",
@@ -67,7 +69,8 @@
         "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261221104436911727.jpg"
       },
       "first_seen": "2026-12-21T07:07:34.953891+00:00",
-      "notice_sent": true
+      "notice_sent": true,
+      "last_error": "All translation services failed; last error: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167499",
@@ -90,7 +93,8 @@
         "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261221105442815638.jpg"
       },
       "first_seen": "2026-12-21T07:07:48.800039+00:00",
-      "notice_sent": true
+      "notice_sent": true,
+      "last_error": "All translation services failed; last error: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167495",
@@ -113,6 +117,78 @@
         "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261221102632774525.jpg"
       },
       "first_seen": "2026-12-21T07:08:04.629015+00:00",
+      "notice_sent": true,
+      "last_error": "All translation services failed; last error: <urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "key": "Guruvayur Devaswom — Official YouTube Darshan & Pooja::yt:video:0QXUq4k-GlM",
+      "source": {
+        "name": "Guruvayur Devaswom — Official YouTube Darshan & Pooja",
+        "type": "official",
+        "website_url": "https://guruvayurdevaswom.in/",
+        "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCgYLLt5Drs2Scd-J--JqDzQ",
+        "page_url": "",
+        "enabled": true,
+        "status": "official_channel_verified",
+        "notes": "Verified official Guruvayur Devaswom YouTube channel. Daily Uchapuja alankaram, darshan and temple rituals. First run baselines existing videos so only future temple updates are announced.",
+        "baseline_on_first_run": true
+      },
+      "item": {
+        "id": "yt:video:0QXUq4k-GlM",
+        "title": "ഗുരുവായൂർ ദേവസ്വം മണ്ഡലകാല പ്രഭാഷണ പരമ്പര",
+        "link": "https://www.youtube.com/watch?v=0QXUq4k-GlM",
+        "summary": "",
+        "published": "2026-12-21T13:35:17+00:00",
+        "image": "https://i1.ytimg.com/vi/0QXUq4k-GlM/hqdefault.jpg"
+      },
+      "first_seen": "2026-12-21T13:38:05.161758+00:00",
+      "notice_sent": true
+    },
+    {
+      "key": "Guruvayur Devaswom — Official YouTube Darshan & Pooja::yt:video:QpD6sWUHAHQ",
+      "source": {
+        "name": "Guruvayur Devaswom — Official YouTube Darshan & Pooja",
+        "type": "official",
+        "website_url": "https://guruvayurdevaswom.in/",
+        "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCgYLLt5Drs2Scd-J--JqDzQ",
+        "page_url": "",
+        "enabled": true,
+        "status": "official_channel_verified",
+        "notes": "Verified official Guruvayur Devaswom YouTube channel. Daily Uchapuja alankaram, darshan and temple rituals. First run baselines existing videos so only future temple updates are announced.",
+        "baseline_on_first_run": true
+      },
+      "item": {
+        "id": "yt:video:QpD6sWUHAHQ",
+        "title": "ഗുരുവായൂർ ദേവസ്വം മണ്ഡലകാല പ്രഭാഷണ പരമ്പര",
+        "link": "https://www.youtube.com/watch?v=QpD6sWUHAHQ",
+        "summary": "",
+        "published": "2026-12-21T13:37:26+00:00",
+        "image": "https://i2.ytimg.com/vi/QpD6sWUHAHQ/hqdefault.jpg"
+      },
+      "first_seen": "2026-12-21T13:38:19.653783+00:00",
+      "notice_sent": true
+    },
+    {
+      "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167536",
+      "source": {
+        "name": "Dinamalar Temple News — Srirangam",
+        "type": "community",
+        "website_url": "https://temple.dinamalar.com/",
+        "page_url": "https://temple.dinamalar.com/",
+        "feed_url": "",
+        "enabled": true,
+        "status": "publisher_verified_srirangam_coverage",
+        "notes": "Tamil temple-news publisher. Verified recent Srirangam Namperumal alankaram and Pagal Pathu report dated 17 Dec 2026. Strict worship-only filter applies; exclude politics, land, crime and unrelated temple administration stories."
+      },
+      "item": {
+        "id": "https://temple.dinamalar.com/news_detail.php?id=167536",
+        "title": "திருவண்ணாமலை அருணாசலேஸ்வரர் கோவிலில் மார்கழி பிரதோஷ வழிபாடு: பக்தர்கள் குவிந்தனர்",
+        "link": "https://temple.dinamalar.com/news_detail.php?id=167536",
+        "summary": "A new item has appeared on the source updates page.",
+        "published": "",
+        "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261221180152432697.jpg"
+      },
+      "first_seen": "2026-12-21T13:38:38.975580+00:00",
       "notice_sent": true
     }
   ]
