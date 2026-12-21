@@ -48,10 +48,15 @@ def read_json(path: Path, default: Any) -> Any:
 
 
 def global_title_key(title: str) -> str:
-    """Stable cross-source key so the same story is announced only once."""
-    normalized = clean_text(title).casefold()
-    normalized = re.sub(r"[^a-z0-9]+", " ", normalized)
-    normalized = re.sub(r"\s+", " ", normalized).strip()
+    """Stable cross-source key that preserves Tamil and other Unicode scripts."""
+    import unicodedata
+
+    normalized = unicodedata.normalize("NFKC", clean_text(title)).casefold()
+    # Keep every Unicode letter/number; the old ASCII-only pattern erased Tamil,
+    # Telugu and other non-Latin headlines, so translation variants escaped dedupe.
+    normalized = " ".join(
+        "".join(char if char.isalnum() else " " for char in normalized).split()
+    )
     return f"__story_title__::{normalized}" if normalized else ""
 
 
