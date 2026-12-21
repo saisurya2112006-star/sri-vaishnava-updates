@@ -742,12 +742,7 @@ def main() -> int:
                                 "notice_sent": False,
                             }
                             pending_queue.append(pending_entry)
-                            try:
-                                discord_send_pending(token, channel_id, source, item)
-                                pending_entry["notice_sent"] = True
-                                print(f"Translation-pending notice sent: {item.get('title', '')}")
-                            except Exception as notice_error:
-                                print(f"Could not send translation-pending notice: {notice_error}")
+                            print("Item saved silently; it will be retried until English translation succeeds.")
                             seen.add(key)
                             newly_seen.append(key)
                             continue
@@ -806,9 +801,6 @@ def main() -> int:
         pending_source = dict(pending_entry.get("source", {}))
         pending_key = str(pending_entry.get("key", ""))
         try:
-            if not pending_entry.get("notice_sent"):
-                discord_send_pending(token, channel_id, pending_source, pending_item)
-                pending_entry["notice_sent"] = True
             prepare_english_translation(pending_item, translation_api_url)
             if contains_non_latin_script(pending_item.get("title", "")):
                 raise RuntimeError("Retry did not produce an English headline.")
