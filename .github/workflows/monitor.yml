@@ -49,7 +49,7 @@ jobs:
           # run is monitoring. Merge both seen lists before retrying the push.
           for attempt in 1 2 3; do
             cp seen.json /tmp/local_seen.json
-          if [[ -f pending_translations.json ]]; then cp pending_translations.json /tmp/local_pending_translations.json; else printf '{"items":[]}\n' > /tmp/local_pending_translations.json; fi
+            if [[ -f pending_translations.json ]]; then cp pending_translations.json /tmp/local_pending_translations.json; else printf '{"items":[]}\n' > /tmp/local_pending_translations.json; fi
             git fetch origin main
             git reset --hard origin/main
 
