@@ -51,7 +51,7 @@ def global_title_key(title: str) -> str:
     """Stable cross-source key so the same story is announced only once."""
     normalized = clean_text(title).casefold()
     normalized = re.sub(r"[^a-z0-9]+", " ", normalized)
-    normalized = re.sub(r"\\s+", " ", normalized).strip()
+    normalized = re.sub(r"\s+", " ", normalized).strip()
     return f"__story_title__::{normalized}" if normalized else ""
 
 
@@ -317,9 +317,9 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
 def contains_non_latin_script(value: str) -> bool:
     """Detect common Indian scripts and other non-Latin writing systems."""
     return bool(re.search(
-        r"[\\u0900-\\u0DFF\\u0E00-\\u0E7F\\u0F00-\\u0FFF"
-        r"\\u1000-\\u109F\\u1780-\\u17FF\\u3040-\\u30FF"
-        r"\\u3400-\\u9FFF\\uAC00-\\uD7AF]",
+        r"[\u0900-\u0DFF\u0E00-\u0E7F\u0F00-\u0FFF"
+        r"\u1000-\u109F\u1780-\u17FF\u3040-\u30FF"
+        r"\u3400-\u9FFF\uAC00-\uD7AF]",
         value or "",
     ))
 
@@ -806,6 +806,9 @@ def main() -> int:
         pending_source = dict(pending_entry.get("source", {}))
         pending_key = str(pending_entry.get("key", ""))
         try:
+            if not pending_entry.get("notice_sent"):
+                discord_send_pending(token, channel_id, pending_source, pending_item)
+                pending_entry["notice_sent"] = True
             prepare_english_translation(pending_item, translation_api_url)
             if contains_non_latin_script(pending_item.get("title", "")):
                 raise RuntimeError("Retry did not produce an English headline.")
