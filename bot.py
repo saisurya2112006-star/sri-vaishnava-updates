@@ -609,6 +609,10 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "முருகன்", "சுப்பிரமணிய", "கந்தன்",
         "film festival", "film industry", "film screening", "cinema festival",
         "brics", "movie festival", "feature film", "short film",
+        "college", "university", "school", "student", "students",
+        "prize", "award", "awards", "competition", "contest",
+        "academic", "scholarship", "convocation", "graduation",
+        "brahmin", "brahmins", "community meeting", "community event",
         "shaiva", "shakta", "politic", "election", "political party",
         "minister", "mla", "mp ", "chief minister", "prime minister",
         "actor", "actress", "film star", "cinema", "movie", "celebrity",
@@ -658,7 +662,10 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "శ్రీ", "విష్ణు", "నారాయణ", "వేంకటేశ్వర", "రంగనాథ",
         "కృష్ణ", "రామ", "పెరుమాళ్",
     )
-    if not is_dedicated_source and not any(term in text for term in deity_terms):
+    # A source's name or location is not proof that an article is about
+    # Vishnu worship. Require the article itself to identify a Vishnu deity,
+    # Sri Vaishnava acharya or related tradition.
+    if not any(term in text for term in deity_terms):
         return False
 
     # Only worship, deity appearance, temple rituals, sevas and practical temple
