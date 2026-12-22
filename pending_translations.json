@@ -192,6 +192,29 @@
       },
       "first_seen": "2026-12-21T13:38:38.975580+00:00",
       "notice_sent": true
+    },
+    {
+      "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167539",
+      "source": {
+        "name": "Dinamalar Temple News — Srirangam",
+        "type": "community",
+        "website_url": "https://temple.dinamalar.com/",
+        "page_url": "https://temple.dinamalar.com/",
+        "feed_url": "",
+        "enabled": true,
+        "status": "publisher_verified_srirangam_coverage",
+        "notes": "Tamil temple-news publisher. Verified recent Srirangam Namperumal alankaram and Pagal Pathu report dated 17 Dec 2026. Strict worship-only filter applies; exclude politics, land, crime and unrelated temple administration stories."
+      },
+      "item": {
+        "id": "https://temple.dinamalar.com/news_detail.php?id=167539",
+        "title": "விஸ்வகர்மா மடலாயத்தில் பாரம்பரிய முறைப்படி மகேஸ்வர பூஜை",
+        "link": "https://temple.dinamalar.com/news_detail.php?id=167539",
+        "summary": "A new item has appeared on the source updates page.",
+        "published": "",
+        "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261222083508465702.jpg"
+      },
+      "first_seen": "2026-12-22T03:33:42.532003+00:00",
+      "notice_sent": false
     }
   ]
 }
