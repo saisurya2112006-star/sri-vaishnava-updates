@@ -604,8 +604,11 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
 
     # Reject topics the user explicitly does not want, even when a temple is mentioned.
     excluded = (
-        "shiva", "sivan", "nataraja", "murugan", "subramanya",
+        "shiva", "sivan", "nataraja", "murugan", "muruga", "subramanya",
         "ganesha", "vinayagar", "durga", "kali", "amman",
+        "முருகன்", "சுப்பிரமணிய", "கந்தன்",
+        "film festival", "film industry", "film screening", "cinema festival",
+        "brics", "movie festival", "feature film", "short film",
         "shaiva", "shakta", "politic", "election", "political party",
         "minister", "mla", "mp ", "chief minister", "prime minister",
         "actor", "actress", "film star", "cinema", "movie", "celebrity",
