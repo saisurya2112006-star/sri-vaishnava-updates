@@ -286,7 +286,8 @@
         "image": "https://stat.dinamalar.com/new/2024/images/swipe.png"
       },
       "first_seen": "2026-12-23T03:04:15.472151+00:00",
-      "notice_sent": false
+      "notice_sent": false,
+      "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
     }
   ]
 }
