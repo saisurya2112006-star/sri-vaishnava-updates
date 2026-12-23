@@ -593,6 +593,13 @@ def is_recent_item(item: dict[str, str], days: int = 30) -> bool:
 
 
 def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
+    # Dedicated TTD daily statistics feed: accept only the official daily pilgrim-count report.
+    if source.get("content_mode") == "ttd_daily_darshan":
+        title = clean_text(item.get("title", "")).lower()
+        summary = clean_text(item.get("summary", "")).lower()
+        report_title = ("total pilgrims who had darshan" in title or "pilgrims had darshan" in title)
+        has_count = bool(re.search(r"\b\d{1,3}(?:,\d{3})+\b", title + " " + summary))
+        return report_title and has_count
     """
     Strictly allow temple worship, deity, seva, pooja and temple-service updates.
     A source being a Vishnu temple or a Google News search is NOT enough by itself.
@@ -789,13 +796,15 @@ def main() -> int:
                 totals["baseline_saved"] += baseline_items
                 print(f"Baseline saved for {source_key}: {baseline_items} existing links; no old items posted.")
                 continue
-            # Limit a single source to five new posts per run to avoid flooding.
-            # Oldest first so Discord posts appear in chronological order.
+            # Keep ordinary sources to five posts; the TTD daily-statistics feed
+            # publishes only its newest unseen report per run.
             unseen_items = [item for item in entries if f"{source_key}::{item['id']}" not in seen]
             totals["already_seen"] += len(entries) - len(unseen_items)
-            totals["deferred_by_source_limit"] += max(0, len(unseen_items) - 5)
+            source_limit = 1 if source.get("content_mode") == "ttd_daily_darshan" else 5
+            totals["deferred_by_source_limit"] += max(0, len(unseen_items) - source_limit)
             source_counts = {"posted": 0, "stale": 0, "filtered": 0}
-            for item in reversed(unseen_items[-5:]):
+            selected_items = unseen_items[:source_limit] if source.get("content_mode") == "ttd_daily_darshan" else list(reversed(unseen_items[-source_limit:]))
+            for item in selected_items:
                 key = f"{source.get('name', feed_url)}::{item['id']}"
                 if key in seen:
                     continue
