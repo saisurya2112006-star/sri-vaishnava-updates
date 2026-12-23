@@ -662,10 +662,23 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "శ్రీ", "విష్ణు", "నారాయణ", "వేంకటేశ్వర", "రంగనాథ",
         "కృష్ణ", "రామ", "పెరుమాళ్",
     )
-    # A source's name or location is not proof that an article is about
-    # Vishnu worship. Require the article itself to identify a Vishnu deity,
-    # Sri Vaishnava acharya or related tradition.
-    if not any(term in text for term in deity_terms):
+    # Official Srirangam temple/ashram pages have a verified, dedicated
+    # identity. They may establish the Vishnu/Sri Vaishnava context, but an
+    # actual worship, seva or religious-activity keyword is still required.
+    # General publishers and district/TTD news pages must name the deity in
+    # the article itself.
+    trusted_srirangam_source_terms = (
+        "srirangam srimad andavan ashramam",
+        "arulmigu sri ranganathaswamy temple, srirangam",
+        "srirangam ranganathaswamy temple — official hr&ce portal",
+        "srirangam temple — hr&ce official public services",
+        "srirangam hr&ce — official e-ticket and festival registration",
+        "srirangam hr&ce — official temple booking and service notices",
+    )
+    trusted_srirangam_source = any(
+        term in source_name for term in trusted_srirangam_source_terms
+    )
+    if not trusted_srirangam_source and not any(term in text for term in deity_terms):
         return False
 
     # Only worship, deity appearance, temple rituals, sevas and practical temple
@@ -684,6 +697,14 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "suprabhatam", "suprabhata", "tomala", "sahasranama", "aarti", "arti", "dhwaja bandha", "patitapabana",
         "ஸ்ரீ", "பெருமாள்", "திரుమஞ்சனம்", "ఉత్సవం", "సేవ",
     )
+    if trusted_srirangam_source:
+        # These Sri Vaishnava observance terms apply only to official
+        # Srirangam/Andavan pages, never to broad news publishers.
+        temple_activity_terms += (
+            "thirunakshatram", "mangalasasanam", "samprokshanam",
+            "thirumanjanam", "upanyasam", "pravachan", "kalakshepam",
+            "acharya aradhanai", "acharya aradhana",
+        )
     return any(term in text for term in temple_activity_terms)
 
 def main() -> int:
