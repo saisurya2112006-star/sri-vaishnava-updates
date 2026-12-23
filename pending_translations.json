@@ -456,6 +456,29 @@
       "first_seen": "2026-12-23T08:49:52.984668+00:00",
       "notice_sent": false,
       "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167593",
+      "source": {
+        "name": "Dinamalar Temple News — Srirangam",
+        "type": "community",
+        "website_url": "https://temple.dinamalar.com/",
+        "page_url": "https://temple.dinamalar.com/",
+        "feed_url": "",
+        "enabled": true,
+        "status": "publisher_verified_srirangam_coverage",
+        "notes": "Tamil temple-news publisher. Verified recent Srirangam Namperumal alankaram and Pagal Pathu report dated 17 Dec 2026. Strict worship-only filter applies; exclude politics, land, crime and unrelated temple administration stories."
+      },
+      "item": {
+        "id": "https://temple.dinamalar.com/news_detail.php?id=167593",
+        "title": "வில்லிப்பாக்கம் அகஸ்தீஸ்வரர் கோவிலில் ஆருத்ரா தரிசனம் விமரிசை",
+        "link": "https://temple.dinamalar.com/news_detail.php?id=167593",
+        "summary": "A new item has appeared on the source updates page.",
+        "published": "",
+        "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261223161839904375.jpg"
+      },
+      "first_seen": "2026-12-23T11:27:32.993138+00:00",
+      "notice_sent": false
     }
   ]
 }
