@@ -288,6 +288,52 @@
       "first_seen": "2026-12-23T03:04:15.472151+00:00",
       "notice_sent": false,
       "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167568",
+      "source": {
+        "name": "Dinamalar Temple News — Srirangam",
+        "type": "community",
+        "website_url": "https://temple.dinamalar.com/",
+        "page_url": "https://temple.dinamalar.com/",
+        "feed_url": "",
+        "enabled": true,
+        "status": "publisher_verified_srirangam_coverage",
+        "notes": "Tamil temple-news publisher. Verified recent Srirangam Namperumal alankaram and Pagal Pathu report dated 17 Dec 2026. Strict worship-only filter applies; exclude politics, land, crime and unrelated temple administration stories."
+      },
+      "item": {
+        "id": "https://temple.dinamalar.com/news_detail.php?id=167568",
+        "title": "மகா சிவராத்திரியை முன்னிட்டு ஆதியோகி ரத யாத்திரை துவக்கம்",
+        "link": "https://temple.dinamalar.com/news_detail.php?id=167568",
+        "summary": "A new item has appeared on the source updates page.",
+        "published": "",
+        "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261223103227331088.jpg"
+      },
+      "first_seen": "2026-12-23T05:44:57.827015+00:00",
+      "notice_sent": false
+    },
+    {
+      "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167570",
+      "source": {
+        "name": "Dinamalar Temple News — Srirangam",
+        "type": "community",
+        "website_url": "https://temple.dinamalar.com/",
+        "page_url": "https://temple.dinamalar.com/",
+        "feed_url": "",
+        "enabled": true,
+        "status": "publisher_verified_srirangam_coverage",
+        "notes": "Tamil temple-news publisher. Verified recent Srirangam Namperumal alankaram and Pagal Pathu report dated 17 Dec 2026. Strict worship-only filter applies; exclude politics, land, crime and unrelated temple administration stories."
+      },
+      "item": {
+        "id": "https://temple.dinamalar.com/news_detail.php?id=167570",
+        "title": "பன்னிரு ஜோதிர்லிங்க வழிபாட்டுடன் உலக நன்மைக்காக மஹா யாக விழா",
+        "link": "https://temple.dinamalar.com/news_detail.php?id=167570",
+        "summary": "A new item has appeared on the source updates page.",
+        "published": "",
+        "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261223104138291079.jpg"
+      },
+      "first_seen": "2026-12-23T05:45:12.622800+00:00",
+      "notice_sent": false
     }
   ]
 }
