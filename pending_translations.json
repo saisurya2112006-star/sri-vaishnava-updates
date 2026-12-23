@@ -502,7 +502,8 @@
         "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261223181830503453.jpg"
       },
       "first_seen": "2026-12-23T13:12:03.181768+00:00",
-      "notice_sent": false
+      "notice_sent": false,
+      "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167594",
@@ -525,6 +526,31 @@
         "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261223180411988362.jpg"
       },
       "first_seen": "2026-12-23T13:12:18.132420+00:00",
+      "notice_sent": false,
+      "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "key": "Guruvayur Devaswom — Official YouTube Darshan & Pooja::yt:video:tnLamIS1WIc",
+      "source": {
+        "name": "Guruvayur Devaswom — Official YouTube Darshan & Pooja",
+        "type": "official",
+        "website_url": "https://guruvayurdevaswom.in/",
+        "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCgYLLt5Drs2Scd-J--JqDzQ",
+        "page_url": "",
+        "enabled": true,
+        "status": "official_channel_verified",
+        "notes": "Verified official Guruvayur Devaswom YouTube channel. Daily Uchapuja alankaram, darshan and temple rituals. First run baselines existing videos so only future temple updates are announced.",
+        "baseline_on_first_run": true
+      },
+      "item": {
+        "id": "yt:video:tnLamIS1WIc",
+        "title": "ദേവസ്വം മണ്ഡലകാല പ്രഭാഷണ പരമ്പര",
+        "link": "https://www.youtube.com/watch?v=tnLamIS1WIc",
+        "summary": "",
+        "published": "2026-12-23T13:52:21+00:00",
+        "image": "https://i1.ytimg.com/vi/tnLamIS1WIc/hqdefault.jpg"
+      },
+      "first_seen": "2026-12-23T14:12:45.731646+00:00",
       "notice_sent": false
     }
   ]
