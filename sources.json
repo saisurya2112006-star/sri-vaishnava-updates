@@ -47,6 +47,17 @@
       "notes": "Official TTD news and press-release portal. Includes temple news, Tirumala/Tirupati updates and Telugu/English headlines. Existing links will be baselined on first run."
     },
     {
+      "name": "TTD — Daily Tirumala Darshan Statistics",
+      "type": "official",
+      "website_url": "https://news.tirumala.org/category/darshan/",
+      "feed_url": "https://news.tirumala.org/category/darshan/feed/",
+      "page_url": "https://news.tirumala.org/category/darshan/",
+      "enabled": true,
+      "status": "official_darshan_category_feed",
+      "content_mode": "ttd_daily_darshan",
+      "notes": "Dedicated TTD Darshan News category feed. Posts only the newest unseen official daily 'Total pilgrims who had darshan' report, with the count present; one report per run."
+    },
+    {
       "name": "TTD — Official Notifications",
       "type": "official",
       "website_url": "https://www.tirumala.org/Notification.aspx",
