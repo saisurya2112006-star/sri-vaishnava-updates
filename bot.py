@@ -800,10 +800,27 @@ def main() -> int:
             # publishes only its newest unseen report per run.
             unseen_items = [item for item in entries if f"{source_key}::{item['id']}" not in seen]
             totals["already_seen"] += len(entries) - len(unseen_items)
-            source_limit = 1 if source.get("content_mode") == "ttd_daily_darshan" else 5
+            is_ttd_daily = source.get("content_mode") == "ttd_daily_darshan"
+            source_limit = 1 if is_ttd_daily else 5
             totals["deferred_by_source_limit"] += max(0, len(unseen_items) - source_limit)
             source_counts = {"posted": 0, "stale": 0, "filtered": 0}
-            selected_items = unseen_items[:source_limit] if source.get("content_mode") == "ttd_daily_darshan" else list(reversed(unseen_items[-source_limit:]))
+            if is_ttd_daily:
+                def ttd_publish_time(entry: dict[str, str]) -> datetime:
+                    raw_date = (entry.get("published") or "").strip()
+                    try:
+                        parsed_date = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+                    except ValueError:
+                        try:
+                            parsed_date = email.utils.parsedate_to_datetime(raw_date)
+                        except (TypeError, ValueError, OverflowError):
+                            return datetime.min.replace(tzinfo=timezone.utc)
+                    if parsed_date.tzinfo is None:
+                        parsed_date = parsed_date.replace(tzinfo=timezone.utc)
+                    return parsed_date.astimezone(timezone.utc)
+                unseen_items.sort(key=ttd_publish_time, reverse=True)
+                selected_items = unseen_items[:source_limit]
+            else:
+                selected_items = list(reversed(unseen_items[-source_limit:]))
             for item in selected_items:
                 key = f"{source.get('name', feed_url)}::{item['id']}"
                 if key in seen:
@@ -816,8 +833,9 @@ def main() -> int:
                     and bool(page_url)
                     and (not feed_url or page_fallback)
                 )
-                if not is_recent_item(item, days=30) and not undated_new_page_item:
-                    print(f"Skipped stale/undated item (older than 30 days or no valid date): {item['title']} | date={item.get('published', '')}")
+                freshness_days = 1 if source.get("content_mode") == "ttd_daily_darshan" else 30
+                if not is_recent_item(item, days=freshness_days) and not undated_new_page_item:
+                    print(f"Skipped stale/undated item (older than {freshness_days} days or no valid date): {item['title']} | date={item.get('published', '')}")
                     seen.add(key)
                     newly_seen.append(key)
                     totals["stale_or_undated"] += 1
