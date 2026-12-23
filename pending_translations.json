@@ -478,7 +478,8 @@
         "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261223161839904375.jpg"
       },
       "first_seen": "2026-12-23T11:27:32.993138+00:00",
-      "notice_sent": false
+      "notice_sent": false,
+      "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
     }
   ]
 }
