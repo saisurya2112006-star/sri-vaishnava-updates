@@ -480,6 +480,52 @@
       "first_seen": "2026-12-23T11:27:32.993138+00:00",
       "notice_sent": false,
       "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167596",
+      "source": {
+        "name": "Dinamalar Temple News — Srirangam",
+        "type": "community",
+        "website_url": "https://temple.dinamalar.com/",
+        "page_url": "https://temple.dinamalar.com/",
+        "feed_url": "",
+        "enabled": true,
+        "status": "publisher_verified_srirangam_coverage",
+        "notes": "Tamil temple-news publisher. Verified recent Srirangam Namperumal alankaram and Pagal Pathu report dated 17 Dec 2026. Strict worship-only filter applies; exclude politics, land, crime and unrelated temple administration stories."
+      },
+      "item": {
+        "id": "https://temple.dinamalar.com/news_detail.php?id=167596",
+        "title": "திருநெல்வேலி செப்பறை அழகிய கூத்தர் கோவிலில் திருவாதிரை தேரோட்டம் விமரிசை",
+        "link": "https://temple.dinamalar.com/news_detail.php?id=167596",
+        "summary": "A new item has appeared on the source updates page.",
+        "published": "",
+        "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261223181830503453.jpg"
+      },
+      "first_seen": "2026-12-23T13:12:03.181768+00:00",
+      "notice_sent": false
+    },
+    {
+      "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167594",
+      "source": {
+        "name": "Dinamalar Temple News — Srirangam",
+        "type": "community",
+        "website_url": "https://temple.dinamalar.com/",
+        "page_url": "https://temple.dinamalar.com/",
+        "feed_url": "",
+        "enabled": true,
+        "status": "publisher_verified_srirangam_coverage",
+        "notes": "Tamil temple-news publisher. Verified recent Srirangam Namperumal alankaram and Pagal Pathu report dated 17 Dec 2026. Strict worship-only filter applies; exclude politics, land, crime and unrelated temple administration stories."
+      },
+      "item": {
+        "id": "https://temple.dinamalar.com/news_detail.php?id=167594",
+        "title": "திருப்பரங்குன்றம் சுப்பிரமணி சுவாமி கோயிலில் கிரிவலம் வந்த மாணிக்கவாசகர்",
+        "link": "https://temple.dinamalar.com/news_detail.php?id=167594",
+        "summary": "A new item has appeared on the source updates page.",
+        "published": "",
+        "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261223180411988362.jpg"
+      },
+      "first_seen": "2026-12-23T13:12:18.132420+00:00",
+      "notice_sent": false
     }
   ]
 }
