@@ -551,7 +551,8 @@
         "image": "https://i1.ytimg.com/vi/tnLamIS1WIc/hqdefault.jpg"
       },
       "first_seen": "2026-12-23T14:12:45.731646+00:00",
-      "notice_sent": false
+      "notice_sent": false,
+      "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
     }
   ]
 }
