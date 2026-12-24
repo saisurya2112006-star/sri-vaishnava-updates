@@ -405,26 +405,33 @@ def contains_non_latin_script(value: str) -> bool:
 
 
 def prepare_english_translation(item: dict[str, str], api_url: str) -> None:
-    """Keep the source title while adding an English translation when available."""
+    """Translate every non-English title or summary while preserving original text."""
     original_title = item.get("title", "")
     original_summary = item.get("summary", "")
-    # English headlines are already suitable: do not call a translation API.
-    if not contains_non_latin_script(original_title):
+    title_needs_translation = contains_non_latin_script(original_title)
+    summary_needs_translation = bool(original_summary and contains_non_latin_script(original_summary))
+    if not title_needs_translation and not summary_needs_translation:
         return
     if not api_url:
-        raise RuntimeError("No translation service is configured for a non-English headline.")
-    translated = translate_to_english(
-        [original_title] + ([original_summary] if original_summary and contains_non_latin_script(original_summary) else []),
-        api_url,
-    )
-    translated_title = clean_text(translated[0])
-    if not translated_title or contains_non_latin_script(translated_title):
-        raise RuntimeError("Translation did not produce an English headline.")
-    item["original_title"] = original_title
-    item["title"] = translated_title
+        raise RuntimeError("No translation service is configured for non-English content.")
+
+    fields_to_translate = []
+    if title_needs_translation:
+        fields_to_translate.append(("title", original_title))
+    if summary_needs_translation:
+        fields_to_translate.append(("summary", original_summary))
+    translated = translate_to_english([value for _, value in fields_to_translate], api_url)
+
+    for (field, original), english in zip(fields_to_translate, translated):
+        english = clean_text(english)
+        if not english or contains_non_latin_script(english):
+            raise RuntimeError(f"Translation did not produce English {field}.")
+        if field == "title":
+            item["original_title"] = original
+        else:
+            item["original_summary"] = original
+        item[field] = english
     item["translation_added"] = "true"
-    if len(translated) > 1 and translated[1].strip():
-        item["summary"] = clean_text(translated[1])
 
 
 def discord_send_pending(token: str, channel_id: str, source: dict[str, Any],
@@ -604,6 +611,30 @@ def is_recent_item(item: dict[str, str], days: int = 0) -> bool:
     return published_india.date() == now_india.date() and published_india <= now_india + timedelta(minutes=5)
 
 
+def is_pending_fresh(entry: dict[str, Any]) -> bool:
+    """Keep a pending item if published today or first discovered today in India."""
+    item = entry.get("item", {})
+    if is_recent_item(item):
+        return True
+    first_seen = str(entry.get("first_seen", "")).strip()
+    if not first_seen:
+        return False
+    try:
+        discovered = datetime.fromisoformat(first_seen.replace("Z", "+00:00"))
+        if discovered.tzinfo is None:
+            discovered = discovered.replace(tzinfo=timezone.utc)
+        try:
+            from zoneinfo import ZoneInfo
+            india = ZoneInfo("Asia/Kolkata")
+        except Exception:
+            india = timezone(timedelta(hours=5, minutes=30))
+        now_india = datetime.now(india)
+        discovered_india = discovered.astimezone(india)
+        return discovered_india.date() == now_india.date() and discovered_india <= now_india + timedelta(minutes=5)
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
 def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
     """
     Keep Vishnu/Sri Vaishnava worship, seva and temple-service updates.
@@ -669,7 +700,7 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "malayappa", "padmavathi", "padmavati", "lakshmi narayana",
         "lakshminarayana", "hayagriva", "matsya", "kurma", "varaha",
         "vaman", "vamana", "parthasarathy", "rangamannar",
-        "sampath kumara", "chelುವa narayana", "yadugiri",
+        "sampath kumara", "cheluva narayana", "yadugiri",
         "ஸ்ரீ", "பெருமாள்", "திருமால்", "நாராயண", "விஷ்ணு",
         "ரங்கநாத", "வேங்கட", "கிருஷ்ண", "ராம",
         "శ్రీ", "విష్ణు", "నారాయణ", "వేంకటేశ్వర", "రంగనాథ",
@@ -981,8 +1012,8 @@ def main() -> int:
         pending_source = dict(pending_entry.get("source", {}))
         pending_key = str(pending_entry.get("key", ""))
         try:
-            if not is_recent_item(pending_item):
-                print(f"Pending item expired; not today's update, discarded: {pending_item.get('title', '')}")
+            if not is_pending_fresh(pending_entry):
+                print(f"Pending item expired; not published/discovered today in India, discarded: {pending_item.get('title', '')}")
                 continue
             prepare_english_translation(pending_item, translation_api_url)
             if contains_non_latin_script(pending_item.get("title", "")):
