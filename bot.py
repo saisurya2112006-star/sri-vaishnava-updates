@@ -585,23 +585,27 @@ def is_recent_item(item: dict[str, str], days: int = 30) -> bool:
 
 
 def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
-    # Dedicated TTD daily statistics feed: accept only the official daily pilgrim-count report.
-    if source.get("content_mode") == "ttd_daily_darshan":
-        title = clean_text(item.get("title", "")).lower()
-        summary = clean_text(item.get("summary", "")).lower()
-        report_title = ("total pilgrims who had darshan" in title or "pilgrims had darshan" in title)
-        has_count = bool(re.search(r"\b\d{1,3}(?:,\d{3})+\b", title + " " + summary))
-        return report_title and has_count
     """
-    Strictly allow temple worship, deity, seva, pooja and temple-service updates.
-    A source being a Vishnu temple or a Google News search is NOT enough by itself.
+    Keep Vishnu/Sri Vaishnava worship, seva and temple-service updates.
+    Verified official Vishnu-temple sources can establish the deity context;
+    they still need a clear religious/temple activity in the item itself.
     """
     title = clean_text(item.get("title", "")).lower()
     summary = clean_text(item.get("summary", "")).lower()
     source_name = str(source.get("name", "")).lower()
+    source_type = str(source.get("type", "")).lower()
     text = f"{title} {summary}"
 
-    # Reject topics the user explicitly does not want, even when a temple is mentioned.
+    # Dedicated TTD daily statistics feed: accept only its daily pilgrim-count report.
+    if source.get("content_mode") == "ttd_daily_darshan":
+        report_title = (
+            "total pilgrims who had darshan" in title
+            or "pilgrims had darshan" in title
+        )
+        has_count = bool(re.search(r"\\b\\d{1,3}(?:,\\d{3})+\\b", title + " " + summary))
+        return report_title and has_count
+
+    # Explicitly excluded subjects remain excluded, even on a trusted temple source.
     excluded = (
         "shiva", "sivan", "nataraja", "murugan", "muruga", "subramanya",
         "ganesha", "vinayagar", "durga", "kali", "amman",
@@ -633,21 +637,6 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
     if any(term in text for term in excluded):
         return False
 
-    dedicated_source_terms = (
-        "tirumala tirupati devasthanams", "ttd", "sri ranganathaswamy",
-        "srirangam srimad andavan", "sri ahobila mutt", "anudinam",
-        "simhachalam devasthanam", "guruvayur devaswom",
-        "jagannatha temple", "jagannath temple", "udupi sri krishna",
-        "banke bihari", "padmanabhaswamy", "badrinath dham",
-        "shrinathji", "nathdwara", "dwaraka tirumala", "dwarkadhish",
-        "ram janmabhoomi", "parthasarathy", "srivilliputhur andal",
-        "sri andal temple", "varadaraja perumal", "devarajaswamy",
-        "aadhikesava", "sarangapani", "srirangam temple — hr&ce official portal",
-        "srirangam temple — hr&ce official public services", "dinamalar temple news — srirangam",
-        "the news mill — srirangam temple reports", "ttd news — srirangam vaishnava temple relations",
-    )
-    is_dedicated_source = any(term in source_name for term in dedicated_source_terms)
-
     deity_terms = (
         "vishnu", "narayana", "perumal", "venkateswara", "venkateshwara",
         "ranganatha", "ranganathar", "govinda", "krishna", "rama",
@@ -661,27 +650,39 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "శ్రీ", "విష్ణు", "నారాయణ", "వేంకటేశ్వర", "రంగనాథ",
         "కృష్ణ", "రామ", "పెరుమాళ్",
     )
-    # Official Srirangam temple/ashram pages have a verified, dedicated
-    # identity. They may establish the Vishnu/Sri Vaishnava context, but an
-    # actual worship, seva or religious-activity keyword is still required.
-    # General publishers and district/TTD news pages must name the deity in
-    # the article itself.
-    trusted_srirangam_source_terms = (
+
+    # Only verified official source identities may supply the deity context.
+    # Community/news publishers must identify the Vishnu deity in the story itself.
+    trusted_official_source_terms = (
+        "tirumala tirupati devasthanams", "ttd news",
+        "srirangam ranganathaswamy temple",
+        "arulmigu sri ranganathaswamy temple",
         "srirangam srimad andavan ashramam",
-        "arulmigu sri ranganathaswamy temple, srirangam",
-        "srirangam ranganathaswamy temple — official hr&ce portal",
-        "srirangam temple — hr&ce official public services",
-        "srirangam hr&ce — official e-ticket and festival registration",
-        "srirangam hr&ce — official temple booking and service notices",
+        "sri ahobila mutt", "simhachalam devasthanam",
+        "guruvayur devaswom", "shree jagannatha temple administration",
+        "udupi sri krishna", "srivilliputhur andal",
+        "sri andal temple", "varadaraja perumal",
+        "devarajaswamy", "sri aadhikesava perumal temple",
+        "sri sarangapani temple",
+        "srirangam temple — hr&ce official",
+        "srirangam hr&ce — official",
     )
-    trusted_srirangam_source = any(
-        term in source_name for term in trusted_srirangam_source_terms
+    trusted_official_source = (
+        source_type == "official"
+        and any(term in source_name for term in trusted_official_source_terms)
     )
-    if not trusted_srirangam_source and not any(term in text for term in deity_terms):
+
+    trusted_srirangam_source = (
+        "srirangam" in source_name
+        and source_type == "official"
+        and any(term in source_name for term in (
+            "hr&ce", "srimad andavan", "ranganathaswamy"
+        ))
+    )
+
+    if not trusted_official_source and not any(term in text for term in deity_terms):
         return False
 
-    # Only worship, deity appearance, temple rituals, sevas and practical temple
-    # services are eligible. General affairs and unrelated news are excluded.
     temple_activity_terms = (
         "seva", "seva booking", "darshan", "darshana", "pooja", "puja",
         "archana", "abhishekam", "alankaram", "alankara", "adorned",
@@ -693,17 +694,19 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
         "darshan timings", "temple opens", "temple closed", "sanctum",
         "sanctuary", "moolavar", "utsavar", "deity", "idol",
         "namperumal", "thirumanjanam", "mangala harathi", "aarti",
-        "suprabhatam", "suprabhata", "tomala", "sahasranama", "aarti", "arti", "dhwaja bandha", "patitapabana",
-        "ஸ்ரீ", "பெருமாள்", "திரుమஞ்சனம்", "ఉత్సవం", "సేవ",
+        "suprabhatam", "suprabhata", "tomala", "sahasranama", "arti",
+        "dhwaja bandha", "patitapabana", "chakra snanam",
+        "theertha mukkoti", "teertha mukkoti", "pushkarini",
+        "ஸ்ரீ", "பெருமாள்", "திருமஞ்சனம்", "உற்சவம்",
+        "ఉత్సవం", "సేవ", "చక్రస్నానం",
     )
     if trusted_srirangam_source:
-        # These Sri Vaishnava observance terms apply only to official
-        # Srirangam/Andavan pages, never to broad news publishers.
         temple_activity_terms += (
             "thirunakshatram", "mangalasasanam", "samprokshanam",
-            "thirumanjanam", "upanyasam", "pravachan", "kalakshepam",
+            "upanyasam", "pravachan", "kalakshepam",
             "acharya aradhanai", "acharya aradhana",
         )
+
     return any(term in text for term in temple_activity_terms)
 
 def main() -> int:
