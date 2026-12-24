@@ -397,7 +397,7 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
 def contains_non_latin_script(value: str) -> bool:
     """Detect common Indian scripts and other non-Latin writing systems."""
     return bool(re.search(
-        r"[\u0900-\u0DFF\u0E00-\u0E7F\u0F00-\u0FFF"
+        r"[\u0600-\u06FF\u0900-\u0DFF\u0E00-\u0E7F\u0F00-\u0FFF"
         r"\u1000-\u109F\u1780-\u17FF\u3040-\u30FF"
         r"\u3400-\u9FFF\uAC00-\uD7AF]",
         value or "",
