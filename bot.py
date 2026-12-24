@@ -338,32 +338,53 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
             translated_texts.append(original)
             continue
 
-        providers = [
+        official_providers = [
             ("Azure Translator", lambda: azure_provider(original)),
             ("Google Cloud Translation", lambda: google_cloud_provider(original)),
-            ("MyMemory", lambda: mymemory_provider(original)),
         ]
         result = ""
         errors: list[str] = []
-        # Race official APIs first; a configured official provider should win
-        # without waiting for a slower free fallback.
-        with ThreadPoolExecutor(max_workers=len(providers)) as pool:
-            futures = {pool.submit(call): name for name, call in providers}
-            for future in as_completed(futures):
-                name = futures[future]
-                try:
-                    candidate = valid_english(future.result())
-                    if candidate:
-                        result = candidate
-                        print(f"Translation succeeded via {name}.")
-                        for pending in futures:
-                            if pending is not future:
-                                pending.cancel()
-                        break
-                    errors.append(f"{name}: not configured or empty/non-English response")
-                except Exception as exc:
-                    errors.append(f"{name}: {exc}")
-                    print(f"Translation provider failed ({name}): {exc}")
+
+        # Try configured official providers first. MyMemory is used only if
+        # neither authenticated provider is configured or either one fails.
+        configured_official = [
+            (name, call) for name, call in official_providers
+            if (azure_key and azure_region) if name == "Azure Translator"
+        ] if False else []
+        if azure_key and azure_region:
+            configured_official.append(official_providers[0])
+        if google_key:
+            configured_official.append(official_providers[1])
+
+        if configured_official:
+            with ThreadPoolExecutor(max_workers=len(configured_official)) as pool:
+                futures = {pool.submit(call): name for name, call in configured_official}
+                for future in as_completed(futures):
+                    name = futures[future]
+                    try:
+                        candidate = valid_english(future.result())
+                        if candidate:
+                            result = candidate
+                            print(f"Translation succeeded via {name}.")
+                            for pending in futures:
+                                if pending is not future:
+                                    pending.cancel()
+                            break
+                        errors.append(f"{name}: empty/non-English response")
+                    except Exception as exc:
+                        errors.append(f"{name}: {exc}")
+                        print(f"Translation provider failed ({name}): {exc}")
+
+        if not result:
+            try:
+                result = valid_english(mymemory_provider(original))
+                if result:
+                    print("Translation succeeded via MyMemory fallback.")
+                else:
+                    errors.append("MyMemory: empty/non-English response")
+            except Exception as exc:
+                errors.append(f"MyMemory: {exc}")
+                print(f"Translation provider failed (MyMemory): {exc}")
 
         if not result:
             raise RuntimeError("All translation providers failed: " + " | ".join(errors[-3:]))
