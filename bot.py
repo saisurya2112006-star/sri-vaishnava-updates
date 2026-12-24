@@ -7,8 +7,11 @@ Configuration is read from sources.json.
 Required environment variables:
   DISCORD_BOT_TOKEN
   DISCORD_CHANNEL_ID
+Optional GitHub Actions secrets:
+  AZURE_TRANSLATOR_KEY, AZURE_TRANSLATOR_REGION
+  GOOGLE_TRANSLATE_API_KEY
 Optional environment variable:
-  LIBRETRANSLATE_URL (public LibreTranslate-compatible endpoint; no API key)
+  AZURE_TRANSLATOR_ENDPOINT (defaults to Microsoft's global endpoint)
 
 The monitor checks configured RSS/Atom feeds and website update pages.
 Website-only sources are baselined on first run to avoid reposting old links.
@@ -237,18 +240,17 @@ def format_announcement_text(title: str, summary: str) -> str:
 
 
 def translate_to_english(texts: list[str], api_url: str) -> list[str]:
-    """Translate using concurrent providers; the first valid English result wins."""
+    """Translate with official authenticated APIs first, then MyMemory fallback."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
-    configured = api_url.strip().rstrip("/") if api_url else ""
-    libre_endpoints = list(dict.fromkeys([
-        configured,
-        "https://translate.fedilab.app",
-        "https://translate.cutie.dating",
-        "https://translate.terraprint.co",
-        "https://translate.argosopentech.com",
-    ]))
-    libre_endpoints = [url for url in libre_endpoints if url]
+    azure_key = os.getenv("AZURE_TRANSLATOR_KEY", "").strip()
+    azure_region = os.getenv("AZURE_TRANSLATOR_REGION", "").strip()
+    azure_endpoint = os.getenv(
+        "AZURE_TRANSLATOR_ENDPOINT",
+        "https://api.cognitive.microsofttranslator.com",
+    ).strip().rstrip("/")
+    google_key = os.getenv("GOOGLE_TRANSLATE_API_KEY", "").strip()
+
     script_languages = [
         ("ta", r"[\u0B80-\u0BFF]"), ("te", r"[\u0C00-\u0C7F]"),
         ("ml", r"[\u0D00-\u0D7F]"), ("kn", r"[\u0C80-\u0CFF]"),
@@ -261,31 +263,37 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
         value = html.unescape(str(value or "")).strip()
         return value if value and not contains_non_latin_script(value) else ""
 
-    def google_provider(original: str) -> str:
+    def azure_provider(original: str) -> str:
+        if not azure_key or not azure_region:
+            return ""
+        query = urllib.parse.urlencode({"api-version": "3.0", "to": "en"})
+        request = urllib.request.Request(
+            f"{azure_endpoint}/translate?{query}",
+            data=json.dumps([{"Text": original}], ensure_ascii=False).encode("utf-8"),
+            headers={
+                "Ocp-Apim-Subscription-Key": azure_key,
+                "Ocp-Apim-Subscription-Region": azure_region,
+                "Content-Type": "application/json; charset=UTF-8",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=10) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        return valid_english(data[0]["translations"][0]["text"])
+
+    def google_cloud_provider(original: str) -> str:
+        if not google_key:
+            return ""
         query = urllib.parse.urlencode({
-            "client": "gtx", "sl": "auto", "tl": "en", "dt": "t", "q": original,
+            "key": google_key, "q": original, "target": "en", "format": "text",
         })
         request = urllib.request.Request(
-            "https://translate.googleapis.com/translate_a/single?" + query,
-            headers={"User-Agent": "Mozilla/5.0 SriVaishnavaUpdates/1.0"},
+            "https://translation.googleapis.com/language/translate/v2?" + query,
+            headers={"User-Agent": "SriVaishnavaUpdates/1.0"},
         )
-        with urllib.request.urlopen(request, timeout=7) as response:
-            result = json.loads(response.read().decode("utf-8"))
-        detected = str(result[2]).lower() if len(result) > 2 else ""
-        if detected.startswith("en"):
-            return original
-        translated = "".join(
-            str(segment[0]) for segment in result[0]
-            if isinstance(segment, list) and segment and segment[0]
-        )
-        return valid_english(translated)
-
-    def lingva_provider(original: str) -> str:
-        url = "https://lingva.ml/api/v1/auto/en/" + urllib.parse.quote(original, safe="")
-        request = urllib.request.Request(url, headers={"User-Agent": "SriVaishnavaUpdates/1.0"})
-        with urllib.request.urlopen(request, timeout=7) as response:
-            result = json.loads(response.read().decode("utf-8"))
-        return valid_english(result.get("translation", "") if isinstance(result, dict) else "")
+        with urllib.request.urlopen(request, timeout=10) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        return valid_english(data["data"]["translations"][0]["translatedText"])
 
     def mymemory_provider(original: str) -> str:
         source_language = next(
@@ -324,21 +332,6 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
             chunks.append(html.unescape(translated))
         return valid_english(" ".join(chunks))
 
-    def libre_provider(original: str, base_url: str) -> str:
-        endpoint = base_url if base_url.endswith("/translate") else base_url + "/translate"
-        body = json.dumps(
-            {"q": original, "source": "auto", "target": "en", "format": "text"},
-            ensure_ascii=False,
-        ).encode("utf-8")
-        request = urllib.request.Request(
-            endpoint, data=body,
-            headers={"Content-Type": "application/json", "User-Agent": "SriVaishnavaUpdates/1.0"},
-            method="POST",
-        )
-        with urllib.request.urlopen(request, timeout=7) as response:
-            data = json.loads(response.read().decode("utf-8"))
-        return valid_english(data.get("translatedText", "") if isinstance(data, dict) else "")
-
     translated_texts: list[str] = []
     for original in texts:
         if not original.strip() or not contains_non_latin_script(original):
@@ -346,20 +339,15 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
             continue
 
         providers = [
-            ("Google Translate", lambda: google_provider(original)),
-            ("Lingva", lambda: lingva_provider(original)),
+            ("Azure Translator", lambda: azure_provider(original)),
+            ("Google Cloud Translation", lambda: google_cloud_provider(original)),
             ("MyMemory", lambda: mymemory_provider(original)),
         ]
-        providers.extend(
-            (f"LibreTranslate {endpoint}", lambda endpoint=endpoint: libre_provider(original, endpoint))
-            for endpoint in libre_endpoints
-        )
-
         result = ""
         errors: list[str] = []
-        # Race providers instead of waiting 7 seconds for each dead endpoint.
-        # At most one worker per provider; return as soon as a valid translation arrives.
-        with ThreadPoolExecutor(max_workers=min(8, len(providers))) as pool:
+        # Race official APIs first; a configured official provider should win
+        # without waiting for a slower free fallback.
+        with ThreadPoolExecutor(max_workers=len(providers)) as pool:
             futures = {pool.submit(call): name for name, call in providers}
             for future in as_completed(futures):
                 name = futures[future]
@@ -372,13 +360,13 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
                             if pending is not future:
                                 pending.cancel()
                         break
-                    errors.append(f"{name}: empty/non-English response")
+                    errors.append(f"{name}: not configured or empty/non-English response")
                 except Exception as exc:
                     errors.append(f"{name}: {exc}")
                     print(f"Translation provider failed ({name}): {exc}")
 
         if not result:
-            raise RuntimeError("All translation providers failed: " + " | ".join(errors[-4:]))
+            raise RuntimeError("All translation providers failed: " + " | ".join(errors[-3:]))
         translated_texts.append(result)
 
     return translated_texts
