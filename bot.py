@@ -347,10 +347,7 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
 
         # Try configured official providers first. MyMemory is used only if
         # neither authenticated provider is configured or either one fails.
-        configured_official = [
-            (name, call) for name, call in official_providers
-            if (azure_key and azure_region) if name == "Azure Translator"
-        ] if False else []
+        configured_official = []
         if azure_key and azure_region:
             configured_official.append(official_providers[0])
         if google_key:
