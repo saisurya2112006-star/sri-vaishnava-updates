@@ -235,7 +235,7 @@ def format_announcement_text(title: str, summary: str) -> str:
     # Add readable spacing after numeric report values when source omitted separators.
     text = re.sub(r"(?i)(\d)(Tonsures|Hundi kanukalu|Laddu sale|Annaprasadam|Ashwini Hospital)", r"\1\n\n**\2**", text)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
-    return text[:3500] if text else "Open the original source for details."
+    return text[:3500] if text else ""
 
 
 
@@ -464,25 +464,28 @@ def discord_send(token: str, channel_id: str, source: dict[str, Any],
                  item: dict[str, str]) -> None:
     source_name = str(source.get("name", "Sri Vaishnava source"))
     source_type = str(source.get("type", "community")).lower()
-    label = "Official source" if source_type == "official" else "Community source"
+    source_label = "Official" if source_type == "official" else "Community"
 
     description = format_announcement_text(item["title"], item.get("summary", ""))
     original_title = item.get("original_title", "")
     if original_title and original_title != item["title"]:
-        description = f"**Original:** {original_title}\n\n{description}"
-    published = item["published"][:100] if item["published"] else "Date not provided by source"
+        original_line = f"**Original:** {original_title}"
+        description = f"{original_line}\n\n{description}" if description else original_line
+
+    fields = [
+        {"name": "Source", "value": f"{source_name} · {source_label}"[:256], "inline": False}
+    ]
+    published = item.get("published", "").strip()
+    if published:
+        fields.append({"name": "Published", "value": published[:100], "inline": True})
 
     payload = {
         "embeds": [{
             "title": item["title"][:256],
             "url": item["link"],
-            "description": description,
-            "fields": [
-                {"name": "Source", "value": source_name[:256], "inline": True},
-                {"name": "Source type", "value": label, "inline": True},
-                {"name": "Published", "value": published, "inline": False},
-            ],
-            "footer": {"text": "Sri Vaishnava Updates • Śrīraṅgapādukāśrīḥ"},
+            **({"description": description[:3500]} if description else {}),
+            "fields": fields,
+            "footer": {"text": "Śrīraṅgapādukāśrīḥ • Sri Vaishnava Updates"},
             **({"image": {"url": item["image"]}} if item.get("image") else {}),
         }]
     }
@@ -539,7 +542,7 @@ class PageLinkParser(HTMLParser):
                 image_url = self.image
                 self.links.append({
                     "id": url, "title": title[:256], "link": url,
-                    "summary": "A new item has appeared on the source updates page.",
+                    "summary": "",
                     "published": "",
                     "image": image_url,
                 })
