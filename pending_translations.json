@@ -431,7 +431,8 @@
         "image": "https://imgtemple.dinamalar.com/kovilimages/news/LRG_20261223131915178308.jpg"
       },
       "first_seen": "2026-12-23T07:53:30.437588+00:00",
-      "notice_sent": false
+      "notice_sent": false,
+      "last_error": "All translation providers failed; last error: <urlopen error [Errno -2] Name or service not known>"
     },
     {
       "key": "Dinamalar Temple News — Srirangam::https://temple.dinamalar.com/news_detail.php?id=167587",
