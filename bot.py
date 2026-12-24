@@ -249,17 +249,20 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
     ]))
     libre_endpoints = [url for url in libre_endpoints if url]
 
-    # MyMemory requires an explicit source language. Detect common Indian scripts.
+    # MyMemory needs a source-language code. These are real Unicode ranges,
+    # not the literal characters "\\u..." (the previous patterns were over-escaped).
+    # Google/Lingva auto-detection remains first for languages sharing scripts.
     script_languages = [
-        ("ta", r"[\\u0B80-\\u0BFF]"),
-        ("te", r"[\\u0C00-\\u0C7F]"),
-        ("ml", r"[\\u0D00-\\u0D7F]"),
-        ("kn", r"[\\u0C80-\\u0CFF]"),
-        ("hi", r"[\\u0900-\\u097F]"),
-        ("bn", r"[\\u0980-\\u09FF]"),
-        ("gu", r"[\\u0A80-\\u0AFF]"),
-        ("pa", r"[\\u0A00-\\u0A7F]"),
-        ("mr", r"[\\u0900-\\u097F]"),
+        ("ta", r"[\u0B80-\u0BFF]"),  # Tamil
+        ("te", r"[\u0C00-\u0C7F]"),  # Telugu
+        ("ml", r"[\u0D00-\u0D7F]"),  # Malayalam
+        ("kn", r"[\u0C80-\u0CFF]"),  # Kannada
+        ("bn", r"[\u0980-\u09FF]"),  # Bengali / Assamese script
+        ("gu", r"[\u0A80-\u0AFF]"),  # Gujarati
+        ("pa", r"[\u0A00-\u0A7F]"),  # Gurmukhi / Punjabi
+        ("or", r"[\u0B00-\u0B7F]"),  # Odia
+        ("ur", r"[\u0600-\u06FF]"),  # Urdu / Arabic script
+        ("hi", r"[\u0900-\u097F]"),  # Devanagari (Hindi/Nepali/Marathi/Sanskrit)
     ]
 
     for original in texts:
@@ -720,7 +723,7 @@ def main() -> int:
     translation_api_url = os.getenv(
         "LIBRETRANSLATE_URL", "https://translate.mentality.rip"
     ).strip()
-    print("Automatic English translation: enabled (public LibreTranslate-compatible service).")
+    print("Automatic English translation: enabled; fallback coverage includes Tamil, Telugu, Malayalam, Kannada, Hindi/Devanagari, Bengali/Assamese, Gujarati, Punjabi, Odia and Urdu.")
     if not token or not channel_id:
         print("Missing DISCORD_BOT_TOKEN or DISCORD_CHANNEL_ID secret.", file=sys.stderr)
         return 2
