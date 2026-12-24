@@ -868,16 +868,24 @@ def main() -> int:
                 key = f"{source.get('name', feed_url)}::{item['id']}"
                 if key in seen:
                     continue
-                # Strict daily policy: only items with a source publication date
-                # matching today's India date may be announced. Undated page links
-                # are never treated as new-today updates.
-                if not is_recent_item(item):
-                    print(f"Skipped not-today/undated item (India date required): {item['title']} | date={item.get('published', '')}")
+                # Dated items must be published today in India. For website
+                # update pages, an undated link may still be announced when it is
+                # newly discovered after the source's initial baseline. This lets
+                # genuinely new page updates through without replaying old links.
+                undated_new_page_item = (
+                    not (item.get("published") or "").strip()
+                    and bool(page_url)
+                    and (not feed_url or page_fallback)
+                )
+                if not is_recent_item(item) and not undated_new_page_item:
+                    print(f"Skipped not-today/undated item: {item['title']} | date={item.get('published', '')}")
                     seen.add(key)
                     newly_seen.append(key)
                     totals["stale_or_undated"] += 1
                     source_counts["stale"] += 1
                     continue
+                if undated_new_page_item:
+                    print(f"Accepting newly discovered undated page item: {item['title']}")
                 totals["eligible_new"] += 1
                 # Google News RSS often supplies its own generic logo instead of
                 # the publisher's photograph. For aggregator-backed items, always
