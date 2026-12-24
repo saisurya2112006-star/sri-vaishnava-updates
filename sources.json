@@ -58,16 +58,6 @@
       "notes": "Dedicated TTD Darshan News category feed. Posts only the newest unseen official daily 'Total pilgrims who had darshan' report, with the count present; one report per run."
     },
     {
-      "name": "TTD — Official Notifications",
-      "type": "official",
-      "website_url": "https://www.tirumala.org/Notification.aspx",
-      "feed_url": "",
-      "page_url": "https://www.tirumala.org/Notification.aspx",
-      "enabled": false,
-      "status": "disabled_duplicate_source",
-      "notes": "Disabled to avoid duplicate monitoring; the primary official source entry is used instead."
-    },
-    {
       "name": "Arulmigu Sri Ranganathaswamy Temple, Srirangam — Tamil Nadu HR&CE",
       "type": "official",
       "website_url": "https://uat.hrce.tn.gov.in/hrcehome/index_temple.php?tid=25700",
@@ -76,46 +66,6 @@
       "enabled": true,
       "status": "official_hrce_uat_portal_verified",
       "notes": "Updated to the currently indexed official Tamil Nadu HR&CE temple-specific portal on uat.hrce.tn.gov.in (TM025700), which is responding in current checks. Includes Pooja, Festivals, Temple Booking Services, Temple Functions LIVE, Prasadam Booking and Invitations. Previous srirangamranganathar.hrce.tn.gov.in host was timing out in bot runs. Monitor this UAT-hosted official HR&CE portal instead."
-    },
-    {
-      "name": "Tamil Nadu HR&CE — Department Events",
-      "type": "official",
-      "website_url": "https://hrce.tn.gov.in/",
-      "feed_url": "",
-      "page_url": "https://hrce.tn.gov.in/hrcehome/hrce_scrollevents.php",
-      "enabled": false,
-      "status": "disabled_scope_mismatch",
-      "notes": "Disabled: department-wide events may include non-Vaishnava temples. Only enable a verified page/feed specifically about Sri Vaishnava temples, events or notices."
-    },
-    {
-      "name": "Sri Venkateswara Temple, Tirumala (TTD)",
-      "type": "official",
-      "website_url": "https://news.tirumala.org/",
-      "feed_url": "",
-      "page_url": "https://news.tirumala.org/",
-      "enabled": false,
-      "status": "disabled_duplicate_source",
-      "notes": "Disabled to avoid duplicate monitoring; the primary official source entry is used instead."
-    },
-    {
-      "name": "Sri Venkateswara Temple, Tirupati (TTD)",
-      "type": "official",
-      "website_url": "https://www.tirumala.org/",
-      "feed_url": "",
-      "page_url": "https://www.tirumala.org/Notification.aspx",
-      "enabled": false,
-      "status": "disabled_duplicate_source",
-      "notes": "Disabled to avoid duplicate monitoring; the primary official source entry is used instead."
-    },
-    {
-      "name": "Sri Ranganathaswamy Temple, Srirangam",
-      "type": "official",
-      "website_url": "https://srirangamranganathar.hrce.tn.gov.in/",
-      "feed_url": "",
-      "page_url": "https://srirangamranganathar.hrce.tn.gov.in/",
-      "enabled": false,
-      "status": "disabled_duplicate_source",
-      "notes": "Disabled to avoid duplicate monitoring; the primary official source entry is used instead."
     },
     {
       "name": "Simhachalam Devasthanam — Official YouTube Updates",
@@ -238,16 +188,6 @@
       "notes": "Official Tamil Nadu HR&CE temple portal; temple page confirms this is a Divya Desam."
     },
     {
-      "name": "Sri Andal Temple, Srivilliputhur",
-      "type": "official",
-      "website_url": "http://www.srivilliputhurandaltemple.tnhrce.in/",
-      "feed_url": "",
-      "page_url": "http://www.srivilliputhurandaltemple.tnhrce.in/",
-      "enabled": false,
-      "status": "disabled_pending_direct_site_verification",
-      "notes": "Direct site did not open during verification. Disabled until a working official HR&CE temple portal or trust page is confirmed."
-    },
-    {
       "name": "Sri Varadaraja Perumal Temple (Devarajaswamy), Kanchipuram",
       "type": "official",
       "website_url": "https://kanchivaradarajar.hrce.tn.gov.in/",
@@ -286,146 +226,6 @@
       "enabled": true,
       "status": "official_district_press_release_page_verified",
       "notes": "Government of Tamil Nadu district press-release page. It has published Srirangam Ranganathaswamy Temple and Vaikunta Ekadasi announcements; generic district items must pass Vishnu/Sri Vaishnava relevance filtering."
-    },
-    {
-      "name": "Srirangam Ranganathaswamy — Google News RSS (multiple publishers)",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Srirangam+Ranganathaswamy+Temple&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Search feed aggregating current Srirangam Ranganathaswamy coverage from multiple publishers. Headlines are filtered for temple relevance; original publisher link is retained. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Puri Jagannatha Temple — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Puri+Jagannath+Temple+Odisha&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Ram Janmabhoomi — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Ram+Janmabhoomi+Ayodhya+temple&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Parthasarathy Temple Triplicane — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Parthasarathy+Temple+Triplicane+Chennai&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Varadaraja Perumal Temple Kanchipuram — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Varadaraja+Perumal+Temple+Kanchipuram&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Aadhikesava Perumal Temple Thiruvattar — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Aadhikesava+Perumal+Temple+Thiruvattar&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Guruvayur Krishna Temple — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Guruvayur+Sri+Krishna+Temple+Devaswom&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Udupi Sri Krishna Matha — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Udupi+Sri+Krishna+Matha&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Padmanabhaswamy Temple — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Sree+Padmanabhaswamy+Temple+Thiruvananthapuram&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Shrinathji Nathdwara Temple — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Shrinathji+Temple+Nathdwara&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Dwaraka Tirumala Venkateswara Temple — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Dwaraka+Tirumala+Venkateswara+Temple&hl=en-IN&gl=IN&ceid=IN:en",
-      "page_url": "",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News search RSS backup for temple updates when the official website has no usable feed or blocks automated access. Original publisher links are retained; not an official temple source. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Srirangam Srimad Andavan Ashramam — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Srirangam+Srimad+Andavan+Ashramam+Sri+Vaishnava+updates&hl=en-IN&gl=IN&ceid=IN:en",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News backup for when the temple/ashram official website is slow or unavailable. Not an official temple source; original publisher links are retained. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
-    },
-    {
-      "name": "Srirangam Ranganathaswamy Temple — Google News backup",
-      "type": "community",
-      "website_url": "https://news.google.com/",
-      "feed_url": "https://news.google.com/rss/search?q=Srirangam+Ranganathaswamy+Temple&hl=en-IN&gl=IN&ceid=IN:en",
-      "enabled": false,
-      "baseline_on_first_run": true,
-      "status": "disabled_user_requested_no_google_news",
-      "notes": "Google News backup for when the temple/ashram official website is slow or unavailable. Not an official temple source; original publisher links are retained. Disabled: Google News search results were too broad and produced unrelated political/celebrity stories and generic images. Use direct temple/ashram sources instead."
     },
     {
       "name": "Guruvayur Devaswom — Official YouTube Darshan & Pooja",
