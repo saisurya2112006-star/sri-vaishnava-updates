@@ -345,15 +345,25 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
         result = ""
         errors: list[str] = []
 
-        # Try configured official providers first. MyMemory is used only if
-        # neither authenticated provider is configured or either one fails.
+        # MyMemory is the no-key primary. Authenticated providers are
+        # fallbacks only, avoiding repeated failures from invalid optional keys.
         configured_official = []
         if azure_key and azure_region:
             configured_official.append(official_providers[0])
         if google_key:
             configured_official.append(official_providers[1])
 
-        if configured_official:
+        try:
+            result = valid_english(mymemory_provider(original))
+            if result:
+                print("Translation succeeded via MyMemory.")
+            else:
+                errors.append("MyMemory: empty/non-English response")
+        except Exception as exc:
+            errors.append(f"MyMemory: {exc}")
+            print(f"Translation provider failed (MyMemory): {exc}")
+
+        if not result and configured_official:
             with ThreadPoolExecutor(max_workers=len(configured_official)) as pool:
                 futures = {pool.submit(call): name for name, call in configured_official}
                 for future in as_completed(futures):
@@ -369,19 +379,14 @@ def translate_to_english(texts: list[str], api_url: str) -> list[str]:
                             break
                         errors.append(f"{name}: empty/non-English response")
                     except Exception as exc:
-                        errors.append(f"{name}: {exc}")
-                        print(f"Translation provider failed ({name}): {exc}")
-
-        if not result:
-            try:
-                result = valid_english(mymemory_provider(original))
-                if result:
-                    print("Translation succeeded via MyMemory fallback.")
-                else:
-                    errors.append("MyMemory: empty/non-English response")
-            except Exception as exc:
-                errors.append(f"MyMemory: {exc}")
-                print(f"Translation provider failed (MyMemory): {exc}")
+                        detail = str(exc)
+                        if isinstance(exc, urllib.error.HTTPError):
+                            try:
+                                detail += " — " + exc.read().decode("utf-8", errors="replace")[:300]
+                            except Exception:
+                                pass
+                        errors.append(f"{name}: {detail}")
+                        print(f"Translation provider failed ({name}): {detail}")
 
         if not result:
             raise RuntimeError("All translation providers failed: " + " | ".join(errors[-3:]))
@@ -572,8 +577,8 @@ def parse_page(page_url: str) -> list[dict[str, str]]:
 
 
 
-def is_recent_item(item: dict[str, str], days: int = 30) -> bool:
-    """Accept only dated items from the last 30 days; reject undated/invalid dates."""
+def is_recent_item(item: dict[str, str], days: int = 0) -> bool:
+    """Accept only items published today in India; reject undated and older items."""
     raw = (item.get("published") or "").strip()
     if not raw:
         return False
@@ -589,8 +594,14 @@ def is_recent_item(item: dict[str, str], days: int = 30) -> bool:
         return False
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
-    now = datetime.now(timezone.utc)
-    return now - timedelta(days=days) <= parsed.astimezone(timezone.utc) <= now + timedelta(days=1)
+    try:
+        from zoneinfo import ZoneInfo
+        india = ZoneInfo("Asia/Kolkata")
+    except Exception:
+        india = timezone(timedelta(hours=5, minutes=30))
+    published_india = parsed.astimezone(india)
+    now_india = datetime.now(india)
+    return published_india.date() == now_india.date() and published_india <= now_india + timedelta(minutes=5)
 
 
 def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
@@ -857,17 +868,11 @@ def main() -> int:
                 key = f"{source.get('name', feed_url)}::{item['id']}"
                 if key in seen:
                     continue
-                # Website-only pages often expose new links without a date.
-                # Their existing links are baselined on the first run; only newly
-                # discovered links are considered, and are labelled undated in Discord.
-                undated_new_page_item = (
-                    not item.get("published")
-                    and bool(page_url)
-                    and (not feed_url or page_fallback)
-                )
-                freshness_days = 1 if source.get("content_mode") == "ttd_daily_darshan" else 30
-                if not is_recent_item(item, days=freshness_days) and not undated_new_page_item:
-                    print(f"Skipped stale/undated item (older than {freshness_days} days or no valid date): {item['title']} | date={item.get('published', '')}")
+                # Strict daily policy: only items with a source publication date
+                # matching today's India date may be announced. Undated page links
+                # are never treated as new-today updates.
+                if not is_recent_item(item):
+                    print(f"Skipped not-today/undated item (India date required): {item['title']} | date={item.get('published', '')}")
                     seen.add(key)
                     newly_seen.append(key)
                     totals["stale_or_undated"] += 1
@@ -968,6 +973,9 @@ def main() -> int:
         pending_source = dict(pending_entry.get("source", {}))
         pending_key = str(pending_entry.get("key", ""))
         try:
+            if not is_recent_item(pending_item):
+                print(f"Pending item expired; not today's update, discarded: {pending_item.get('title', '')}")
+                continue
             prepare_english_translation(pending_item, translation_api_url)
             if contains_non_latin_script(pending_item.get("title", "")):
                 raise RuntimeError("Retry did not produce an English headline.")
