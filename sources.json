@@ -275,9 +275,9 @@
       "website_url": "https://temple.dinamalar.com/",
       "page_url": "https://temple.dinamalar.com/",
       "feed_url": "",
-      "enabled": true,
-      "status": "publisher_verified_srirangam_coverage",
-      "notes": "Tamil temple-news publisher. Verified recent Srirangam Namperumal alankaram and Pagal Pathu report dated 17 Dec 2026. Strict worship-only filter applies; exclude politics, land, crime and unrelated temple administration stories."
+      "enabled": false,
+      "status": "disabled_low_signal_unreliable",
+      "notes": "Disabled: broad publisher pages repeatedly surface unrelated stories and are not dependable primary sources for Srirangam daily pooja/utsavam coverage. Retained in config for reference; do not monitor."
     },
     {
       "name": "The News Mill — Srirangam Temple Reports",
@@ -285,9 +285,9 @@
       "website_url": "https://thenewsmill.com/",
       "page_url": "https://thenewsmill.com/",
       "feed_url": "",
-      "enabled": true,
-      "status": "publisher_verified_srirangam_coverage",
-      "notes": "Publisher verified with a 17 Dec 2026 Namperumal alankaram/Pagal Pathu report and temple image credit. Only worship/ritual/seva coverage should pass the strict filter."
+      "enabled": false,
+      "status": "disabled_low_signal_unreliable",
+      "notes": "Disabled: broad publisher pages repeatedly surface unrelated stories and are not dependable primary sources for Srirangam daily pooja/utsavam coverage. Retained in config for reference; do not monitor."
     },
     {
       "name": "TTD News — Srirangam Vaishnava Temple Relations",
@@ -330,6 +330,26 @@
       "baseline_on_first_run": true,
       "status": "official_ahobilam_devasthanam_news_page_candidate",
       "notes": "Official Devasthanam news/events page. Page-link extraction candidate; first run baselines existing links. Verify GitHub Actions fetch and newly discovered temple-update links before treating as operational."
+    },
+    {
+      "name": "Sri Ranganathaswamy Temple, Srirangam — Temple Timings & Calendar",
+      "type": "official",
+      "website_url": "https://www.srirangam.net/",
+      "feed_url": "",
+      "page_url": "https://www.srirangam.net/srirangam/en/timings",
+      "enabled": true,
+      "status": "temple_calendar_page_verified",
+      "notes": "Temple-specific Srirangam portal. Monitor temple timings/calendar page for special darshan, pooja and festival notices; treat as a supplementary temple information source and publish only dated, newly discovered Vishnu/Sri Vaishnava updates."
+    },
+    {
+      "name": "SrirangamIQ — Srirangam Temple Festival Calendar",
+      "type": "community",
+      "website_url": "https://srirangamiq.com/",
+      "feed_url": "",
+      "page_url": "https://srirangamiq.com/calendar",
+      "enabled": true,
+      "status": "festival_calendar_page_verified",
+      "notes": "Dedicated Srirangam festival calendar with day-wise utsavam listings and ritual details. Use as a calendar source for upcoming/current pooja, alankaram, purappadu and utsavam coverage; distinguish scheduled events from reports of events already performed and do not present it as an official HR&CE source."
     }
   ],
   "content_policy": {
