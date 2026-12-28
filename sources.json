@@ -24,7 +24,8 @@
       "enabled": true,
       "status": "page_monitor_verified",
       "notes": "Sri Vaishnava acharya ashramam updates.",
-      "page_url": "https://www.andavan.org/news/ashramam-news/"
+      "page_url": "https://www.andavan.org/news/ashramam-news/",
+      "category": "srirangam"
     },
     {
       "name": "Anudinam",
@@ -55,7 +56,8 @@
       "enabled": true,
       "status": "official_darshan_category_feed",
       "content_mode": "ttd_daily_darshan",
-      "notes": "Dedicated TTD Darshan News category feed. Posts only the newest unseen official daily 'Total pilgrims who had darshan' report, with the count present; one report per run."
+      "notes": "Dedicated TTD Darshan News category feed. Posts only the newest unseen official daily pilgrim-count report; routes to the dedicated TTD channel and is deduplicated against all other TTD sources.",
+      "category": "tirumala"
     },
     {
       "name": "Arulmigu Sri Ranganathaswamy Temple, Srirangam — Tamil Nadu HR&CE",
@@ -65,7 +67,8 @@
       "page_url": "https://uat.hrce.tn.gov.in/hrcehome/index_temple.php?tid=25700",
       "enabled": true,
       "status": "official_hrce_uat_portal_verified",
-      "notes": "Updated to the currently indexed official Tamil Nadu HR&CE temple-specific portal on uat.hrce.tn.gov.in (TM025700), which is responding in current checks. Includes Pooja, Festivals, Temple Booking Services, Temple Functions LIVE, Prasadam Booking and Invitations. Previous srirangamranganathar.hrce.tn.gov.in host was timing out in bot runs. Monitor this UAT-hosted official HR&CE portal instead."
+      "notes": "Updated to the currently indexed official Tamil Nadu HR&CE temple-specific portal on uat.hrce.tn.gov.in (TM025700), which is responding in current checks. Includes Pooja, Festivals, Temple Booking Services, Temple Functions LIVE, Prasadam Booking and Invitations. Previous srirangamranganathar.hrce.tn.gov.in host was timing out in bot runs. Monitor this UAT-hosted official HR&CE portal instead.",
+      "category": "srirangam"
     },
     {
       "name": "Simhachalam Devasthanam — Official YouTube Updates",
@@ -225,7 +228,8 @@
       "page_url": "https://tiruchirappalli.nic.in/category/press-release/",
       "enabled": true,
       "status": "official_district_press_release_page_verified",
-      "notes": "Government of Tamil Nadu district press-release page. It has published Srirangam Ranganathaswamy Temple and Vaikunta Ekadasi announcements; generic district items must pass Vishnu/Sri Vaishnava relevance filtering."
+      "notes": "Government of Tamil Nadu district press-release page. It has published Srirangam Ranganathaswamy Temple and Vaikunta Ekadasi announcements; generic district items must pass Vishnu/Sri Vaishnava relevance filtering.",
+      "category": "srirangam"
     },
     {
       "name": "Guruvayur Devaswom — Official YouTube Darshan & Pooja",
@@ -257,7 +261,8 @@
       "feed_url": "",
       "enabled": true,
       "status": "official_hrce_verified",
-      "notes": "Current Tamil Nadu HR&CE temple-specific portal for Arulmigu Aranganatha Swamy Temple, Srirangam (TM025700). Includes pooja, festivals, temple functions LIVE, invitations and official services. Highest priority Srirangam source."
+      "notes": "Current Tamil Nadu HR&CE temple-specific portal for Arulmigu Aranganatha Swamy Temple, Srirangam (TM025700). Includes pooja, festivals, temple functions LIVE, invitations and official services. Highest priority Srirangam source.",
+      "category": "srirangam"
     },
     {
       "name": "Srirangam Temple — HR&CE Official Public Services",
@@ -267,7 +272,8 @@
       "feed_url": "",
       "enabled": true,
       "status": "official_hrce_services_verified",
-      "notes": "Official temple-specific devotee services: darshan bookings, seva/prasadam booking and temple facilities. Monitor for service notices and changes; not a general news source."
+      "notes": "Official temple-specific devotee services: darshan bookings, seva/prasadam booking and temple facilities. Monitor for service notices and changes; not a general news source.",
+      "category": "srirangam"
     },
     {
       "name": "Dinamalar Temple News — Srirangam",
@@ -277,7 +283,8 @@
       "feed_url": "",
       "enabled": false,
       "status": "disabled_low_signal_unreliable",
-      "notes": "Disabled: broad publisher pages repeatedly surface unrelated stories and are not dependable primary sources for Srirangam daily pooja/utsavam coverage. Retained in config for reference; do not monitor."
+      "notes": "Disabled: broad publisher pages repeatedly surface unrelated stories and are not dependable primary sources for Srirangam daily pooja/utsavam coverage. Retained in config for reference; do not monitor.",
+      "category": "srirangam"
     },
     {
       "name": "The News Mill — Srirangam Temple Reports",
@@ -287,7 +294,8 @@
       "feed_url": "",
       "enabled": false,
       "status": "disabled_low_signal_unreliable",
-      "notes": "Disabled: broad publisher pages repeatedly surface unrelated stories and are not dependable primary sources for Srirangam daily pooja/utsavam coverage. Retained in config for reference; do not monitor."
+      "notes": "Disabled: broad publisher pages repeatedly surface unrelated stories and are not dependable primary sources for Srirangam daily pooja/utsavam coverage. Retained in config for reference; do not monitor.",
+      "category": "srirangam"
     },
     {
       "name": "TTD News — Srirangam Vaishnava Temple Relations",
@@ -295,9 +303,9 @@
       "website_url": "https://news.tirumala.org/",
       "page_url": "https://news.tirumala.org/",
       "feed_url": "",
-      "enabled": true,
-      "status": "official_ttd_publisher_srirangam_coverage",
-      "notes": "Official TTD news publisher. Verified Srirangam silk vastram offerings and annual Kaisika Ekadasi connection (20 Nov 2026). Keep only items explicitly about Srirangam and its temple worship/tradition."
+      "enabled": false,
+      "status": "disabled_duplicate_ttd_root_page",
+      "notes": "Disabled because the official TTD root news page is already monitored by the main TTD RSS source. Keeping a second source mislabelled as Srirangam caused duplicate/confusing Tirumala posts."
     },
     {
       "name": "Srirangam HR&CE — Official e-Ticket and Festival Registration",
@@ -308,7 +316,8 @@
       "enabled": true,
       "baseline_on_first_run": true,
       "status": "official_hrce_srirangam_e_ticket_page_added",
-      "notes": "Official Tamil Nadu HR&CE e-services page for Arulmigu Aranganatha Swamy Temple, Srirangam (TM025700). Monitor linked festival, darshan e-ticket and registration notices. Existing links will be baselined on first run; only newly discovered links can trigger posts."
+      "notes": "Official Tamil Nadu HR&CE e-services page for Arulmigu Aranganatha Swamy Temple, Srirangam (TM025700). Monitor linked festival, darshan e-ticket and registration notices. Existing links will be baselined on first run; only newly discovered links can trigger posts.",
+      "category": "srirangam"
     },
     {
       "name": "Srirangam HR&CE — Official Temple Booking and Service Notices",
@@ -319,7 +328,8 @@
       "enabled": true,
       "baseline_on_first_run": true,
       "status": "official_hrce_srirangam_service_listing_added",
-      "notes": "Official Tamil Nadu HR&CE department listing of temple-specific booking notices, including Srirangam TM025700. Monitor linked Srirangam darshan, festival and seva booking notices only. Existing links will be baselined on first run; only newly discovered links can trigger posts."
+      "notes": "Official Tamil Nadu HR&CE department listing of temple-specific booking notices, including Srirangam TM025700. Monitor linked Srirangam darshan, festival and seva booking notices only. Existing links will be baselined on first run; only newly discovered links can trigger posts.",
+      "category": "srirangam"
     },
     {
       "name": "Sri Lakshmi Narasimha Swamy Devasthanam, Ahobilam — Official News & Events",
@@ -339,7 +349,8 @@
       "page_url": "https://www.srirangam.net/srirangam/en/timings",
       "enabled": true,
       "status": "temple_calendar_page_verified",
-      "notes": "Temple-specific Srirangam portal. Monitor temple timings/calendar page for special darshan, pooja and festival notices; treat as a supplementary temple information source and publish only dated, newly discovered Vishnu/Sri Vaishnava updates."
+      "notes": "Temple-specific Srirangam portal. Monitor temple timings/calendar page for special darshan, pooja and festival notices; treat as a supplementary temple information source and publish only dated, newly discovered Vishnu/Sri Vaishnava updates.",
+      "category": "srirangam"
     },
     {
       "name": "SrirangamIQ — Srirangam Temple Festival Calendar",
@@ -347,9 +358,10 @@
       "website_url": "https://srirangamiq.com/",
       "feed_url": "",
       "page_url": "https://srirangamiq.com/calendar",
-      "enabled": true,
-      "status": "festival_calendar_page_verified",
-      "notes": "Dedicated Srirangam festival calendar with day-wise utsavam listings and ritual details. Use as a calendar source for upcoming/current pooja, alankaram, purappadu and utsavam coverage; distinguish scheduled events from reports of events already performed and do not present it as an official HR&CE source."
+      "enabled": false,
+      "status": "disabled_cloudflare_email_link_noise",
+      "notes": "Disabled: generic page-link extraction returned Cloudflare email-protection links and non-announcement pages rather than reliable dated festival updates. Re-enable only after a dedicated calendar parser is verified.",
+      "category": "srirangam"
     }
   ],
   "content_policy": {
