@@ -50,6 +50,28 @@ def read_json(path: Path, default: Any) -> Any:
         raise RuntimeError(f"{path.name} contains invalid JSON: {exc}") from exc
 
 
+def global_url_key(url: str) -> str:
+    """Canonical URL key for cross-source duplicate protection."""
+    try:
+        parsed = urllib.parse.urlsplit((url or "").strip())
+        host = (parsed.hostname or "").lower()
+        if host.startswith("www."):
+            host = host[4:]
+        path = re.sub(r"/+", "/", parsed.path or "/").rstrip("/")
+        # Ignore tracking/query parameters; retain meaningful article IDs only
+        # for URLs whose path does not already identify the article.
+        query = urllib.parse.parse_qs(parsed.query, keep_blank_values=False)
+        meaningful = {}
+        for key in ("p", "id", "article", "post"):
+            if key in query and query[key]:
+                meaningful[key] = query[key][0]
+        canonical = f"{host}{path}"
+        if not path or path == "/":
+            canonical += "?" + urllib.parse.urlencode(sorted(meaningful.items()))
+        return f"__story_url__::{canonical}" if host else ""
+    except Exception:
+        return ""
+
 def global_title_key(title: str) -> str:
     """Stable cross-source key that preserves Tamil and other Unicode scripts."""
     import unicodedata
@@ -434,6 +456,15 @@ def prepare_english_translation(item: dict[str, str], api_url: str) -> None:
     item["translation_added"] = "true"
 
 
+def channel_for_source(default_channel_id: str, source: dict[str, Any]) -> str:
+    """Route TTD/Tirumala updates separately when its channel secret is configured."""
+    category = str(source.get("category", "")).lower()
+    name = str(source.get("name", "")).lower()
+    is_ttd = category in ("tirumala", "ttd") or "tirumala" in name or "ttd" in name
+    dedicated = os.getenv("TTD_DISCORD_CHANNEL_ID", "").strip()
+    return dedicated if is_ttd and dedicated else default_channel_id
+
+
 def discord_send_pending(token: str, channel_id: str, source: dict[str, Any],
                          item: dict[str, str]) -> None:
     """Notify the announcements channel that an important non-English item is awaiting translation."""
@@ -550,6 +581,12 @@ class PageLinkParser(HTMLParser):
         if tag.lower() == "a" and self.href:
             title = clean_text(" ".join(self.parts))
             url = urllib.parse.urljoin(self.base_url, self.href)
+            path_lower = urllib.parse.urlparse(url).path.lower()
+            if "cdn-cgi/l/email-protection" in path_lower or path_lower.endswith((".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".pdf")):
+                self.href = ""
+                self.parts = []
+                self.image = ""
+                return
             if title and url.startswith(("http://", "https://")):
                 image_url = self.image
                 self.links.append({
@@ -974,6 +1011,7 @@ def main() -> int:
                 title_keys = {
                     global_title_key(item.get("title", "")),
                     global_title_key(item.get("original_title", "")),
+                    global_url_key(item.get("link", "")),
                 }
                 title_keys.discard("")
                 duplicate_title = next((title_key for title_key in title_keys if title_key in seen), None)
@@ -983,7 +1021,7 @@ def main() -> int:
                     newly_seen.append(key)
                     continue
 
-                discord_send(token, channel_id, source, item)
+                discord_send(token, channel_for_source(channel_id, source), source, item)
                 seen.add(key)
                 newly_seen.append(key)
                 for title_key in title_keys:
@@ -1024,12 +1062,13 @@ def main() -> int:
             title_keys = {
                 global_title_key(pending_item.get("title", "")),
                 global_title_key(pending_item.get("original_title", "")),
+                global_url_key(pending_item.get("link", "")),
             }
             title_keys.discard("")
             if any(title_key in seen for title_key in title_keys):
                 print(f"Pending item skipped as duplicate: {pending_item.get('title', '')}")
                 continue
-            discord_send(token, channel_id, pending_source, pending_item)
+            discord_send(token, channel_for_source(channel_id, pending_source), pending_source, pending_item)
             if pending_key:
                 seen.add(pending_key)
                 newly_seen.append(pending_key)
