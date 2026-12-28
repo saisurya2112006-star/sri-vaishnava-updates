@@ -690,7 +690,7 @@ def is_in_scope(item: dict[str, str], source: dict[str, Any]) -> bool:
             "total pilgrims who had darshan" in title
             or "pilgrims had darshan" in title
         )
-        has_count = bool(re.search(r"\\b\\d{1,3}(?:,\\d{3})+\\b", title + " " + summary))
+        has_count = bool(re.search(r"\b\d{1,3}(?:,\d{3})+\b", title + " " + summary))
         return report_title and has_count
 
     # Explicitly excluded subjects remain excluded, even on a trusted temple source.
