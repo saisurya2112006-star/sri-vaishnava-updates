@@ -2,7 +2,7 @@ name: Sri Vaishnava Updates
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
 
     steps:
       - name: Check out repository
@@ -52,7 +52,7 @@ jobs:
           # Another workflow or repository edit may update main while this
           # run is monitoring. Merge both seen lists before retrying the push.
           for attempt in 1 2 3; do
-            cp seen.json /tmp/local_seen.json
+            if [[ -f seen.json ]]; then cp seen.json /tmp/local_seen.json; else printf '{"seen":[]}\\n' > /tmp/local_seen.json; fi
             if [[ -f pending_translations.json ]]; then cp pending_translations.json /tmp/local_pending_translations.json; else printf '{"items":[]}\n' > /tmp/local_pending_translations.json; fi
             git fetch origin main
             git reset --hard origin/main
