@@ -50,6 +50,21 @@ def read_json(path: Path, default: Any) -> Any:
         raise RuntimeError(f"{path.name} contains invalid JSON: {exc}") from exc
 
 
+BROWSER_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (X11; Linux x86_64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": (
+        "application/rss+xml, application/atom+xml, application/xml, "
+        "text/xml, text/html, application/xhtml+xml, */*"
+    ),
+    "Accept-Language": "en-IN,en;q=0.9,ta;q=0.8,te;q=0.7",
+    "Connection": "close",
+}
+
+
 def global_url_key(url: str) -> str:
     """Canonical URL key for cross-source duplicate protection."""
     try:
@@ -62,11 +77,11 @@ def global_url_key(url: str) -> str:
         # for URLs whose path does not already identify the article.
         query = urllib.parse.parse_qs(parsed.query, keep_blank_values=False)
         meaningful = {}
-        for key in ("p", "id", "article", "post"):
+        for key in ("p", "id", "tid", "article", "post"):
             if key in query and query[key]:
                 meaningful[key] = query[key][0]
         canonical = f"{host}{path}"
-        if not path or path == "/":
+        if meaningful:
             canonical += "?" + urllib.parse.urlencode(sorted(meaningful.items()))
         return f"__story_url__::{canonical}" if host else ""
     except Exception:
@@ -93,22 +108,7 @@ def clean_text(value: str) -> str:
 
 def fetch_url(url: str) -> bytes:
     """Fetch RSS or HTML pages with broadly compatible headers."""
-    request = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": (
-                "Mozilla/5.0 (X11; Linux x86_64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/131.0.0.0 Safari/537.36"
-            ),
-            "Accept": (
-                "application/rss+xml, application/atom+xml, application/xml, "
-                "text/xml, text/html, application/xhtml+xml, */*"
-            ),
-            "Accept-Language": "en-IN,en;q=0.9,ta;q=0.8,te;q=0.7",
-            "Connection": "close",
-        },
-    )
+    request = urllib.request.Request(url, headers=BROWSER_HEADERS)
     # Retry transient network failures and rate limits. A blocked (405/403)
     # page is not retried endlessly; its separate news-search fallback can work.
     last_error = None
@@ -117,6 +117,8 @@ def fetch_url(url: str) -> bytes:
             with urllib.request.urlopen(request, timeout=12) as response:
                 return response.read()
         except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                raise RuntimeError(f"404 Not Found: {url}") from exc
             last_error = exc
             if exc.code not in (408, 425, 429, 500, 502, 503, 504) or attempt == 2:
                 raise
@@ -187,13 +189,7 @@ class ArticleImageParser(HTMLParser):
 
 def extract_article_image(article_url: str) -> str:
     """Fetch an article page and return its Open Graph/featured image URL."""
-    request = urllib.request.Request(
-        article_url,
-        headers={
-            "User-Agent": "Mozilla/5.0 (compatible; SriVaishnavaUpdates/1.0)",
-            "Accept": "text/html,application/xhtml+xml",
-        },
-    )
+    request = urllib.request.Request(article_url, headers=BROWSER_HEADERS)
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
             page_url = response.geturl()
