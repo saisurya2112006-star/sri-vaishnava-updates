@@ -86,7 +86,7 @@
       "website_url": "https://guruvayurdevaswom.in/",
       "feed_url": "",
       "page_url": "https://guruvayurdevaswom.in/",
-      "enabled": true,
+      "enabled": false,
       "status": "official_site_added_baseline_pending",
       "notes": "Official Guruvayur Devaswom website for Sri Krishna/Guruvayurappan temple services and notifications. Website links will be baselined on first run."
     },
@@ -96,7 +96,7 @@
       "website_url": "https://shreejagannatha.in/",
       "feed_url": "",
       "page_url": "https://shreejagannatha.in/",
-      "enabled": true,
+      "enabled": false,
       "status": "official_site_added_baseline_pending",
       "notes": "Official Shree Jagannatha Temple Administration website. Page monitoring only; first run baselines existing links."
     },
@@ -186,7 +186,7 @@
       "website_url": "https://parthasarathy.hrce.tn.gov.in/",
       "feed_url": "",
       "page_url": "https://parthasarathy.hrce.tn.gov.in/",
-      "enabled": true,
+      "enabled": false,
       "status": "official_hrce_temple_site_verified",
       "notes": "Official Tamil Nadu HR&CE temple portal; temple page confirms this is a Divya Desam."
     },
@@ -196,7 +196,7 @@
       "website_url": "https://kanchivaradarajar.hrce.tn.gov.in/",
       "feed_url": "",
       "page_url": "https://kanchivaradarajar.hrce.tn.gov.in/",
-      "enabled": true,
+      "enabled": false,
       "status": "official_hrce_portal_verified",
       "notes": "Official Tamil Nadu HR&CE portal for Arulmigu Devarajaswamy Temple, Little Kancheepuram; Divya Desam."
     },
@@ -206,7 +206,7 @@
       "website_url": "https://hrce.tn.gov.in/",
       "feed_url": "",
       "page_url": "https://hrce.tn.gov.in/hrcehome/index_temple.php?action=contact_us&tid=38752",
-      "enabled": true,
+      "enabled": false,
       "status": "official_hrce_temple_record_verified",
       "notes": "Official Tamil Nadu HR&CE temple record for Arulmigu Aadhikesava Perumal Temple, Thiruvattar (temple ID TM038752). Page may be informational rather than a news feed."
     },
@@ -383,6 +383,56 @@
       "enabled": true,
       "category": "tirumala",
       "notes": "Zero-404 news RSS backup for Tirumala/TTD updates; routes to dedicated TTD channel."
+    },
+    {
+      "name": "Google News RSS — Triplicane Parthasarathy Temple",
+      "type": "community",
+      "website_url": "https://news.google.com/",
+      "feed_url": "https://news.google.com/rss/search?q=Parthasarathy+temple+Triplicane&hl=en-IN&gl=IN&ceid=IN:en",
+      "page_url": "",
+      "enabled": true,
+      "status": "rss_backup_added",
+      "notes": "Google News RSS backup for temple-specific festival, utsavam and darshan updates; items remain subject to the bot's relevance and freshness filters."
+    },
+    {
+      "name": "Google News RSS — Kanchipuram Varadaraja Perumal",
+      "type": "community",
+      "website_url": "https://news.google.com/",
+      "feed_url": "https://news.google.com/rss/search?q=Varadaraja+Perumal+temple+Kanchipuram&hl=en-IN&gl=IN&ceid=IN:en",
+      "page_url": "",
+      "enabled": true,
+      "status": "rss_backup_added",
+      "notes": "Google News RSS backup for temple-specific festival, utsavam and darshan updates; items remain subject to the bot's relevance and freshness filters."
+    },
+    {
+      "name": "Google News RSS — Guruvayur Temple",
+      "type": "community",
+      "website_url": "https://news.google.com/",
+      "feed_url": "https://news.google.com/rss/search?q=Guruvayur+temple+updates&hl=en-IN&gl=IN&ceid=IN:en",
+      "page_url": "",
+      "enabled": true,
+      "status": "rss_backup_added",
+      "notes": "Google News RSS backup for temple-specific festival, utsavam and darshan updates; items remain subject to the bot's relevance and freshness filters."
+    },
+    {
+      "name": "Google News RSS — Puri Jagannath Temple",
+      "type": "community",
+      "website_url": "https://news.google.com/",
+      "feed_url": "https://news.google.com/rss/search?q=Puri+Jagannath+temple+updates&hl=en-IN&gl=IN&ceid=IN:en",
+      "page_url": "",
+      "enabled": true,
+      "status": "rss_backup_added",
+      "notes": "Google News RSS backup for temple-specific festival, utsavam and darshan updates; items remain subject to the bot's relevance and freshness filters."
+    },
+    {
+      "name": "Google News RSS — Thiruvattar Adikesava Perumal",
+      "type": "community",
+      "website_url": "https://news.google.com/",
+      "feed_url": "https://news.google.com/rss/search?q=Thiruvattar+Adikesava+Perumal+temple&hl=en-IN&gl=IN&ceid=IN:en",
+      "page_url": "",
+      "enabled": true,
+      "status": "rss_backup_added",
+      "notes": "Google News RSS backup for temple-specific festival, utsavam and darshan updates; items remain subject to the bot's relevance and freshness filters."
     }
   ],
   "content_policy": {
