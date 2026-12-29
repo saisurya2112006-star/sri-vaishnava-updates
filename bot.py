@@ -911,19 +911,20 @@ def main() -> int:
             source_limit = 1 if is_ttd_daily else 5
             totals["deferred_by_source_limit"] += max(0, len(unseen_items) - source_limit)
             source_counts = {"posted": 0, "stale": 0, "filtered": 0}
-            if is_ttd_daily:
-                def ttd_publish_time(entry: dict[str, str]) -> datetime:
-                    raw_date = (entry.get("published") or "").strip()
+            def ttd_publish_time(entry: dict[str, str]) -> datetime:
+                raw_date = (entry.get("published") or "").strip()
+                try:
+                    parsed_date = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+                except ValueError:
                     try:
-                        parsed_date = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
-                    except ValueError:
-                        try:
-                            parsed_date = email.utils.parsedate_to_datetime(raw_date)
-                        except (TypeError, ValueError, OverflowError):
-                            return datetime.min.replace(tzinfo=timezone.utc)
-                    if parsed_date.tzinfo is None:
-                        parsed_date = parsed_date.replace(tzinfo=timezone.utc)
-                    return parsed_date.astimezone(timezone.utc)
+                        parsed_date = email.utils.parsedate_to_datetime(raw_date)
+                    except (TypeError, ValueError, OverflowError):
+                        return datetime.min.replace(tzinfo=timezone.utc)
+                if parsed_date.tzinfo is None:
+                    parsed_date = parsed_date.replace(tzinfo=timezone.utc)
+                return parsed_date.astimezone(timezone.utc)
+
+            if feed_url:
                 unseen_items.sort(key=ttd_publish_time, reverse=True)
                 selected_items = unseen_items[:source_limit]
             else:
