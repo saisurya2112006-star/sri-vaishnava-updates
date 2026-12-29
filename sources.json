@@ -65,7 +65,7 @@
       "website_url": "https://uat.hrce.tn.gov.in/hrcehome/index_temple.php?tid=25700",
       "feed_url": "",
       "page_url": "https://uat.hrce.tn.gov.in/hrcehome/index_temple.php?tid=25700",
-      "enabled": true,
+      "enabled": false,
       "status": "official_hrce_uat_portal_verified",
       "notes": "Updated to the currently indexed official Tamil Nadu HR&CE temple-specific portal on uat.hrce.tn.gov.in (TM025700), which is responding in current checks. Includes Pooja, Festivals, Temple Booking Services, Temple Functions LIVE, Prasadam Booking and Invitations. Previous srirangamranganathar.hrce.tn.gov.in host was timing out in bot runs. Monitor this UAT-hosted official HR&CE portal instead.",
       "category": "srirangam"
@@ -333,13 +333,14 @@
     },
     {
       "name": "Sri Lakshmi Narasimha Swamy Devasthanam, Ahobilam — Official News & Events",
-      "url": "https://www.samslnsd.com/news.php",
       "feed_url": "",
       "page_url": "https://www.samslnsd.com/news.php",
       "enabled": true,
       "baseline_on_first_run": true,
       "status": "official_ahobilam_devasthanam_news_page_candidate",
-      "notes": "Official Devasthanam news/events page. Page-link extraction candidate; first run baselines existing links. Verify GitHub Actions fetch and newly discovered temple-update links before treating as operational."
+      "notes": "Official Devasthanam news/events page. Page-link extraction candidate; first run baselines existing links. Verify GitHub Actions fetch and newly discovered temple-update links before treating as operational.",
+      "type": "official",
+      "website_url": "https://www.samslnsd.com/news.php"
     },
     {
       "name": "Sri Ranganathaswamy Temple, Srirangam — Temple Timings & Calendar",
@@ -362,6 +363,26 @@
       "status": "disabled_cloudflare_email_link_noise",
       "notes": "Disabled: generic page-link extraction returned Cloudflare email-protection links and non-announcement pages rather than reliable dated festival updates. Re-enable only after a dedicated calendar parser is verified.",
       "category": "srirangam"
+    },
+    {
+      "name": "Srirangam Ranganathaswamy — Google News RSS",
+      "type": "community",
+      "website_url": "https://news.google.com/",
+      "feed_url": "https://news.google.com/rss/search?q=%22Srirangam%22+Ranganathaswamy+temple&hl=en-IN&gl=IN&ceid=IN:en",
+      "page_url": "",
+      "enabled": true,
+      "category": "srirangam",
+      "notes": "Zero-404 news RSS backup for Srirangam utsavam, darshan, and festival updates."
+    },
+    {
+      "name": "Tirumala TTD — Google News RSS",
+      "type": "community",
+      "website_url": "https://news.google.com/",
+      "feed_url": "https://news.google.com/rss/search?q=Tirumala+TTD+darshan+utsavam&hl=en-IN&gl=IN&ceid=IN:en",
+      "page_url": "",
+      "enabled": true,
+      "category": "tirumala",
+      "notes": "Zero-404 news RSS backup for Tirumala/TTD updates; routes to dedicated TTD channel."
     }
   ],
   "content_policy": {
