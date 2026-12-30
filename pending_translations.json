@@ -21,7 +21,8 @@
         "image": "https://news.tirumala.org/wp-content/uploads/2026/12/EO-TTD-BRIEFING-MEDIA-AT-ANNAMAYYA-BHAVAN-IN-TIRUMALA1.jpg"
       },
       "first_seen": "2026-12-30T11:30:02.690531+00:00",
-      "notice_sent": false
+      "notice_sent": false,
+      "last_error": "All translation providers failed: MyMemory: HTTP Error 429: Too Many Requests | Google Cloud Translation: HTTP Error 400: Bad Request — {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"errors\": [\n      {\n        \"message\": \"API key not valid. Please pass a valid API key.\",\n        \"domain\": \"global\",\n        \"reason\": \"badRequest\"\n      }\n    ],\n    \"status\": \"INVALID_ARGUMENT\",\n | Azure Translator: HTTP Error 401: Unauthorized — {\"error\":{\"c"
     }
   ]
 }
