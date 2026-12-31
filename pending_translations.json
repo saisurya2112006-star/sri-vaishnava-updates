@@ -23,6 +23,29 @@
       "first_seen": "2026-12-30T11:30:02.690531+00:00",
       "notice_sent": false,
       "last_error": "All translation providers failed: MyMemory: HTTP Error 429: Too Many Requests | Google Cloud Translation: HTTP Error 400: Bad Request — {\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"API key not valid. Please pass a valid API key.\",\n    \"errors\": [\n      {\n        \"message\": \"API key not valid. Please pass a valid API key.\",\n        \"domain\": \"global\",\n        \"reason\": \"badRequest\"\n      }\n    ],\n    \"status\": \"INVALID_ARGUMENT\",\n | Azure Translator: HTTP Error 401: Unauthorized — {\"error\":{\"c"
+    },
+    {
+      "key": "Tirumala Tirupati Devasthanams (TTD) — Official News::https://news.tirumala.org/?p=342304",
+      "source": {
+        "name": "Tirumala Tirupati Devasthanams (TTD) — Official News",
+        "type": "official",
+        "website_url": "https://news.tirumala.org/",
+        "feed_url": "https://news.tirumala.org/feed/",
+        "page_url": "https://news.tirumala.org/",
+        "enabled": true,
+        "status": "official_page_added_baseline_pending",
+        "notes": "Official TTD news and press-release portal. Includes temple news, Tirumala/Tirupati updates and Telugu/English headlines. Existing links will be baselined on first run."
+      },
+      "item": {
+        "id": "https://news.tirumala.org/?p=342304",
+        "title": "SPW POLYTECHNIC GIRLS EXCEL IN INTER POLYTECHNIC SPORTS COMPETITIONS _ అంతర్ పాలిటెక్నిక్ క్రీడా పోటీల్లో ఎస్‌పీడబ్ల్యూ పాలిటెక్నిక్ విద్యార్థినుల ఘన విజయం",
+        "link": "https://news.tirumala.org/spw-polytechnic-girls-excel-in-inter-polytechnic-sports-competitions-_-%e0%b0%85%e0%b0%82%e0%b0%a4%e0%b0%b0%e0%b1%8d-%e0%b0%aa%e0%b0%be%e0%b0%b2%e0%b0%bf%e0%b0%9f%e0%b1%86%e0%b0%95%e0%b1%8d%e0%b0%a8/",
+        "summary": "Tirupati, December 31, 2026: Students of SPW Polytechnic College, Tirupati, delivered an outstanding performance at the SVU Regional-level Inter-Polytechnic Sports and Games Meet (IPSGM–2026), winning in several events.The students excelled in Table Tennis, Badminton, Chess, Volleyball and Kho-Kho, besides securing several medals in athletics.K. Ashwini won first place in the 100m, 400m, Long Jump and […]",
+        "published": "Thu, 31 Dec 2026 11:32:15 +0000",
+        "image": "https://news.tirumala.org/wp-content/uploads/2026/12/SPW-POLYTECHNIC-GIRLS-EXCEL-IN-INTER-POLYTECHNIC-SPORTS-COMPETITIONS.jpeg"
+      },
+      "first_seen": "2026-12-31T11:34:46.785174+00:00",
+      "notice_sent": false
     }
   ]
 }
