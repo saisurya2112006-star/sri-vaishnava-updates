@@ -46,6 +46,30 @@
       },
       "first_seen": "2026-12-31T11:34:46.785174+00:00",
       "notice_sent": false
+    },
+    {
+      "key": "Guruvayur Devaswom — Official YouTube Darshan & Pooja::yt:video:Avdey16cbH8",
+      "source": {
+        "name": "Guruvayur Devaswom — Official YouTube Darshan & Pooja",
+        "type": "official",
+        "website_url": "https://guruvayurdevaswom.in/",
+        "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCgYLLt5Drs2Scd-J--JqDzQ",
+        "page_url": "",
+        "enabled": true,
+        "status": "official_channel_verified",
+        "notes": "Verified official Guruvayur Devaswom YouTube channel. Daily Uchapuja alankaram, darshan and temple rituals. First run baselines existing videos so only future temple updates are announced.",
+        "baseline_on_first_run": true
+      },
+      "item": {
+        "id": "yt:video:Avdey16cbH8",
+        "title": "ഗുരുവായൂരപ്പന്റെ ഉച്ചപൂജ അലങ്കാരവർണ്ണന | 02 January 2027 | Guruvayurappan Uchapuja Alankaram",
+        "link": "https://www.youtube.com/watch?v=Avdey16cbH8",
+        "summary": "",
+        "published": "2027-01-02T08:42:55+00:00",
+        "image": "https://i2.ytimg.com/vi/Avdey16cbH8/hqdefault.jpg"
+      },
+      "first_seen": "2027-01-02T09:10:26.469872+00:00",
+      "notice_sent": false
     }
   ]
 }
